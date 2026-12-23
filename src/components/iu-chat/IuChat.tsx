@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import {
-  ArrowUp, Camera, Command, Copy, Image as ImageIcon, MessageCircle, Mic, MonitorUp, Paperclip, Pencil, Play, Plus, QrCode, RotateCcw, Square, ThumbsUp, Volume2, VolumeX, X,
+  ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronUp, Command, Copy, Image as ImageIcon, MessageCircle, Mic, MonitorUp, Paperclip, Pencil, Play, Plus, QrCode, RotateCcw, Search, Square, ThumbsUp, Trash2, Volume2, VolumeX, X,
 } from "lucide-react";
 import QRCode from "qrcode";
 import type { OrbMode } from "@/components/iu-orb/orb-scene";
@@ -38,7 +38,15 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
   const [voice, setVoice] = useState(true);
   const [commandsOpen, setCommandsOpen] = useState(false);
   const [readingCommands, setReadingCommands] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(true);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [matchIndex, setMatchIndex] = useState(0);
+  const [clearArmed, setClearArmed] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const clearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const remembered = useRef<Msg[]>([]);
+  const searchRef = useRef<HTMLInputElement>(null);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [camera, setCamera] = useState<MediaStream | null>(null);
   const [facing, setFacing] = useState<CameraFacing>(DEFAULT_CAMERA_FACING);
@@ -440,7 +448,7 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
         // Bounded available conversation context preserves details without unbounded requests.
         body: JSON.stringify({
           timeZone: deviceTimeZone(),
-          messages: requestMessages(history),
+          messages: requestMessages([...remembered.current, ...history]),
         }),
       });
       if (!res.ok || !res.body) throw new Error("no body");
@@ -569,6 +577,87 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
     };
   }, []);
 
+  const needle = query.trim().toLocaleLowerCase();
+  const matches = needle ? messages.filter((m) => m.content.split("\n\n[Archivo")[0]!.toLocaleLowerCase().includes(needle)) : [];
+  const selectedMatch = matches.length ? matchIndex % matches.length : 0;
+  const matchId = matches[selectedMatch]?.id;
+  useEffect(() => {
+    if (!searchOpen) return;
+    searchRef.current?.focus();
+  }, [searchOpen]);
+  useEffect(() => {
+    if (!searchOpen || matchId === undefined || !listRef.current) return;
+    const list = listRef.current;
+    const item = document.getElementById(`winter-message-${matchId}`);
+    if (item) list.scrollTo({ top: list.scrollTop + item.getBoundingClientRect().top - list.getBoundingClientRect().top - 12, behavior: "smooth" });
+  }, [searchOpen, matchId]);
+  useEffect(() => () => { if (clearTimer.current) clearTimeout(clearTimer.current); }, []);
+
+  const armClear = () => {
+    if (clearTimer.current) clearTimeout(clearTimer.current);
+    if (clearArmed) { setClearArmed(false); setConfirmClear(true); return; }
+    setClearArmed(true);
+    clearTimer.current = setTimeout(() => setClearArmed(false), 3000);
+  };
+  const clearChat = () => {
+    replyAbort.current?.abort(); replyAbort.current = null; streaming.current = false;
+    recRef.current?.stop(); setListening(false); stopAudio();
+    remembered.current = [...remembered.current, ...messages.filter((m) => m.content.trim())].slice(-40);
+    setMessages([]); setBusy(false); setEditing(null); setExpandedMessage(null);
+    setCommandsOpen(false); setSearchOpen(false); setQuery(""); setMatchIndex(0);
+    setConfirmClear(false); setClearArmed(false); onMode("idle");
+    setNotice("Chat limpio. Winter conserva el contexto disponible de esta sesión.");
+  };
+  const toggleCommands = () => {
+    if (!commandsOpen) {
+      onHeight(maxHeight);
+      if (voiceRef.current) { const a = audio(); a.src = SILENT; void a.play().catch(() => {}); }
+      readCommands();
+    } else if (readingCommands) { stopAudio(); settle(); }
+    setCommandsOpen((value) => !value);
+  };
+
+  // A single history entry lets the device Back button dismiss the current layer.
+  const pushedChat = useRef(false);
+  const backAction = useRef<() => boolean>(() => false);
+  backAction.current = () => {
+    if (confirmClear) { setConfirmClear(false); return true; }
+    if (qr) { setQr(null); return true; }
+    if (visualOpen || cameraBusy || camera) { closeCamera(); return true; }
+    if (toolsOpen) { setToolsOpen(false); return true; }
+    if (searchOpen) { setSearchOpen(false); setQuery(""); return true; }
+    if (commandsOpen) { setCommandsOpen(false); if (readingCommands) { stopAudio(); settle(); } return true; }
+    if (open) { onOpenChange(false); return false; }
+    return false;
+  };
+  const layerActive = open || visualOpen || cameraBusy || !!camera || !!qr;
+  useEffect(() => {
+    if (!layerActive) {
+      if (pushedChat.current && window.history.state?.winterChat) window.history.back();
+      pushedChat.current = false;
+      return;
+    }
+    const push = () => {
+      window.history.pushState({ ...window.history.state, winterChat: true }, "", window.location.href);
+      pushedChat.current = true;
+    };
+    if (isMobile()) {
+      if (!window.history.state?.winterChat) push();
+      else pushedChat.current = true;
+    }
+    const pop = () => {
+      if (!pushedChat.current) return;
+      pushedChat.current = false;
+      if (backAction.current()) push();
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault(); backAction.current();
+    };
+    window.addEventListener("popstate", pop); window.addEventListener("keydown", key);
+    return () => { window.removeEventListener("popstate", pop); window.removeEventListener("keydown", key); };
+  }, [layerActive]);
+
   const tools = [
     { label: "Cámara", icon: Camera, run: () => openCamera(DEFAULT_CAMERA_FACING, false) },
     { label: "Live", icon: Camera, run: () => openCamera(DEFAULT_CAMERA_FACING, true) },
@@ -577,6 +666,9 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
     { label: "Adjuntar archivo", icon: Paperclip, run: () => fileRef.current?.click() },
     { label: "Galería", icon: ImageIcon, run: () => galleryRef.current?.click() },
     { label: "Código QR", icon: QrCode, run: showQr },
+    { label: listening ? "Detener dictado" : "Dictar", icon: Mic, run: toggleMic },
+    { label: voice ? "Silenciar voz" : "Activar voz", icon: voice ? Volume2 : VolumeX, run: () => setVoice((v) => !v) },
+    { label: "Comandos", icon: Command, run: toggleCommands },
   ];
 
   return (
@@ -611,23 +703,35 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
           className="flex h-4 shrink-0 cursor-ns-resize touch-none items-center justify-center">
           <span className="h-1 w-10 rounded-full bg-(--tint)/40" />
         </div>
-        <header className="-mt-1 flex items-center justify-between px-4">
-          <div className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-(--tint) shadow-[0_0_10px_var(--tint)]" />
-            <span className="iu-text-flow font-display text-[11px] tracking-[0.3em] uppercase">Winter</span>
+        <div className="mx-4 flex shrink-0 items-center gap-2 border-b border-(--tint)/15 pb-2">
+          <button type="button" aria-label="Volver a Winter" onClick={() => { setToolsOpen(false); setSearchOpen(false); setQuery(""); onOpenChange(false); }}
+            className="grid size-9 place-items-center rounded-full text-foreground/65 transition hover:bg-(--tint)/15">
+            <ArrowLeft className="size-4" />
+          </button>
+          <span className="min-w-0 flex-1 font-display text-xs tracking-[0.18em] text-foreground/70 uppercase">Chat</span>
+          <button type="button" aria-label="Buscar en el chat" aria-expanded={searchOpen}
+            onClick={() => { setSearchOpen((v) => !v); setQuery(""); setMatchIndex(0); }}
+            className={`grid size-9 place-items-center rounded-full transition hover:bg-(--tint)/15 ${searchOpen ? "bg-(--tint)/15 text-(--tint)" : "text-foreground/65"}`}>
+            <Search className="size-4" />
+          </button>
+          <button type="button" aria-label="Limpiar chat, pulsa dos veces" disabled={!messages.length} onClick={armClear}
+            className="grid size-9 place-items-center rounded-full text-foreground/65 transition hover:bg-red-500/15 hover:text-red-400 disabled:opacity-30">
+            <Trash2 className="size-4" />
+          </button>
+        </div>
+        {clearArmed && <p role="status" className="px-5 pt-1 text-xs text-foreground/70">Pulsa otra vez la papelera para confirmar la limpieza.</p>}
+        {searchOpen && (
+          <div className="mx-4 mt-2 flex shrink-0 items-center gap-1 rounded-xl border border-(--tint)/25 bg-(--tint)/[0.05] px-2">
+            <Search className="size-4 shrink-0 text-(--tint)" />
+            <input ref={searchRef} value={query} onChange={(e) => { setQuery(e.target.value); setMatchIndex(0); }}
+              aria-label="Buscar palabras en el chat" placeholder="Buscar en mensajes…"
+              className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-foreground/40" />
+            <span className="shrink-0 text-[10px] text-foreground/60">{needle ? `${matches.length ? selectedMatch + 1 : 0}/${matches.length}` : ""}</span>
+            <button type="button" aria-label="Resultado anterior" disabled={!matches.length} onClick={() => setMatchIndex((i) => (i - 1 + matches.length) % matches.length)} className="grid size-7 place-items-center disabled:opacity-30"><ChevronUp className="size-4" /></button>
+            <button type="button" aria-label="Resultado siguiente" disabled={!matches.length} onClick={() => setMatchIndex((i) => (i + 1) % matches.length)} className="grid size-7 place-items-center disabled:opacity-30"><ArrowDown className="size-4" /></button>
+            <button type="button" aria-label="Cerrar búsqueda" onClick={() => { setSearchOpen(false); setQuery(""); }} className="grid size-7 place-items-center"><X className="size-4" /></button>
           </div>
-          <div className="flex items-center gap-1">
-            <button type="button" aria-label="Comandos de Winter" aria-expanded={commandsOpen} onClick={() => { if (!commandsOpen) { onHeight(maxHeight); if (voiceRef.current) { const a = audio(); a.src = SILENT; void a.play().catch(() => {}); } readCommands(); } else if (readingCommands) { stopAudio(); settle(); } setCommandsOpen((value) => !value); }} className="grid size-8 place-items-center rounded-full text-foreground/60 transition hover:bg-foreground/10 hover:text-foreground"><Command className="size-4" /></button>
-            <button type="button" aria-label={voice ? "Silenciar voz" : "Activar voz"} aria-pressed={voice} onClick={() => setVoice((v) => !v)}
-              className="grid size-8 place-items-center rounded-full text-foreground/60 transition hover:bg-foreground/10 hover:text-foreground">
-              {voice ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
-            </button>
-            <button type="button" aria-label="Cerrar chat" onClick={() => onOpenChange(false)}
-              className="grid size-8 place-items-center rounded-full text-foreground/60 transition hover:bg-foreground/10 hover:text-foreground">
-              <X className="size-4" />
-            </button>
-          </div>
-        </header>
+        )}
 
         <div ref={listRef} role="log" aria-label="Mensajes" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3">
           {commandsOpen && (
@@ -645,8 +749,8 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
           {messages.map((m) => {
             const expanded = expandedMessage === m.id;
             return (
-            <article key={m.id} aria-label={m.role === "user" ? "Tu mensaje" : "Respuesta de Winter"}
-              className={`iu-rise min-w-0 max-w-[88%] ${m.role === "user" ? "self-end" : "self-start"}`}>
+            <article key={m.id} id={`winter-message-${m.id}`} aria-label={m.role === "user" ? "Tu mensaje" : "Respuesta de Winter"}
+              className={`iu-rise min-w-0 max-w-[88%] ${m.role === "user" ? "self-end" : "self-start"} ${searchOpen && matchId === m.id ? "rounded-xl ring-1 ring-(--tint)/60" : ""}`}>
             <div
               role="button"
               tabIndex={0}
@@ -674,7 +778,7 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
                     <button type="button" className="iu-message-action" disabled={!editText.trim() || busy} onClick={saveEdit}>Guardar y reenviar</button>
                   </div>
                 </div>
-              ) : m.role === "user" ? <MessageText alternate text={m.content.split("\n\n[Archivo")[0] ?? ""} /> : m.content ? <MessageText text={m.content} /> : <span className="inline-flex gap-1"><Dot d="0ms" /><Dot d="150ms" /><Dot d="300ms" /></span>}
+              ) : m.role === "user" ? <MessageText alternate text={m.content.split("\n\n[Archivo")[0] ?? ""} query={searchOpen ? query.trim() : ""} /> : m.content ? <MessageText text={m.content} query={searchOpen ? query.trim() : ""} /> : <span className="inline-flex gap-1"><Dot d="0ms" /><Dot d="150ms" /><Dot d="300ms" /></span>}
             </div>
             {expanded && (
               <div className="iu-message-details">
@@ -705,6 +809,24 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
 
         <form onSubmit={(e) => { e.preventDefault(); void send(); }}
           className="mx-2.5 mt-1 mb-2.5 shrink-0 rounded-[22px] border border-(--tint)/25 bg-(--tint)/[0.05] p-1.5 shadow-[inset_0_0_24px_-12px_var(--tint)]">
+          {toolsOpen && (
+            <div id="winter-chat-tools" aria-label="Herramientas del chat"
+              className="iu-rise mx-1 mb-2 max-h-[36dvh] overflow-y-auto rounded-[20px] border border-(--tint)/25 bg-background/65 p-2 shadow-[inset_0_1px_18px_-10px_var(--tint)]">
+              <div className="mb-2 flex items-center justify-between px-1">
+                <span className="font-display text-[10px] tracking-[0.18em] text-foreground/65 uppercase">Herramientas</span>
+                <span className="size-1.5 rounded-full bg-(--tint) shadow-[0_0_10px_var(--tint)]" />
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+                {tools.map((t) => (
+                  <button key={t.label} type="button" disabled={preparing || cameraBusy}
+                    onClick={() => { setToolsOpen(false); void t.run(); }}
+                    className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[15px] border border-(--tint)/20 bg-(--tint)/[0.06] px-1 py-2 text-center text-[11px] leading-tight text-foreground/85 transition hover:border-(--tint)/55 hover:bg-(--tint)/15 focus-visible:ring-2 focus-visible:ring-(--tint) disabled:opacity-40">
+                    <t.icon className="size-[18px] text-(--tint)" />{t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {preparing && <p role="status" className="px-3 py-1 text-xs text-foreground/70">Preparando imágenes y momentos del video…</p>}
           {attachments.length > 0 && (
             <div className="flex gap-1.5 overflow-x-auto px-1.5 pt-1 pb-1.5 no-scrollbar">
@@ -728,24 +850,11 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
             placeholder="Pregúntame lo que quieras…" aria-label="Mensaje"
             className="block max-h-16 min-h-8 w-full resize-none bg-transparent px-3 py-1.5 text-[14px] text-foreground outline-hidden placeholder:text-foreground/35" />
           <div className="flex items-center gap-1.5">
-            <button type="button" aria-label={toolsOpen ? "Ocultar herramientas" : "Mostrar herramientas"} aria-expanded={toolsOpen} onClick={() => setToolsOpen((o) => !o)}
+            <button type="button" aria-label={toolsOpen ? "Ocultar herramientas" : "Mostrar herramientas"} aria-expanded={toolsOpen} aria-controls={toolsOpen ? "winter-chat-tools" : undefined} onClick={() => setToolsOpen((o) => !o)}
               className="grid size-8 shrink-0 place-items-center rounded-full border border-(--tint)/35 text-foreground/80 transition hover:bg-(--tint)/15">
               <Plus className={`size-4 transition-transform duration-500 ${toolsOpen ? "rotate-45" : ""}`} />
             </button>
-            <div className={`no-scrollbar iu-fade-x flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-0.5 transition-opacity duration-500 ${toolsOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-              {tools.map((t) => (
-                <button key={t.label} type="button" disabled={preparing || cameraBusy} onClick={() => void t.run()}
-                  className="flex shrink-0 items-center gap-1.5 rounded-full border border-(--tint)/30 bg-(--tint)/[0.06] px-3 py-1.5 text-[12px] whitespace-nowrap text-foreground/85 transition hover:border-(--tint)/60 hover:bg-(--tint)/15 hover:text-foreground">
-                  <t.icon className="size-3.5 text-(--tint)" />
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            <span className="mx-0.5 h-6 w-px shrink-0 bg-(--tint)/25" />
-            <button type="button" aria-label={listening ? "Dejar de dictar" : "Dictar por voz"} aria-pressed={listening} onClick={toggleMic}
-              className={`grid size-8 shrink-0 place-items-center rounded-full border border-(--tint)/40 transition ${listening ? "animate-pulse bg-(--tint)/30 text-foreground shadow-[0_0_16px_var(--tint)]" : "text-foreground/80 hover:bg-(--tint)/15"}`}>
-              <Mic className="size-4" />
-            </button>
+            <span className="flex-1" />
             <button type="submit" aria-label="Enviar" disabled={(!input.trim() && attachments.length === 0) || busy || preparing}
               className="grid size-9 shrink-0 place-items-center rounded-full iu-send text-background shadow-[0_0_20px_var(--tint)] transition-all duration-500 disabled:opacity-30 disabled:shadow-none">
               <ArrowUp className="size-4" />
@@ -753,6 +862,27 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
           </div>
         </form>
       </section>
+
+      {confirmClear && (
+        <div className="absolute inset-0 z-50 grid place-items-center bg-background/55 p-4 backdrop-blur-sm">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="clear-chat-title" aria-describedby="clear-chat-description"
+            className="glass-panel w-full max-w-sm rounded-[26px] border border-(--tint)/25 p-5 shadow-xl">
+            <div className="mb-3 grid size-10 place-items-center rounded-2xl bg-red-500/10 text-red-400"><Trash2 className="size-5" /></div>
+            <h2 id="clear-chat-title" className="font-display text-lg text-foreground">¿Eliminar todo el chat?</h2>
+            <p id="clear-chat-description" className="mt-2 text-sm leading-relaxed text-foreground/75">
+              Se eliminarán todos los mensajes visibles. Esta acción es irreversible y no se puede deshacer.
+              Winter conservará el contexto disponible durante esta sesión para seguir conversando.
+              Al recargar o alcanzar el límite de contexto, parte de esa memoria puede perderse.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <button type="button" autoFocus onClick={() => setConfirmClear(false)}
+                className="rounded-full border border-(--tint)/25 px-4 py-2 text-sm text-foreground/80">Cancelar</button>
+              <button type="button" onClick={clearChat}
+                className="rounded-full bg-red-500/20 px-4 py-2 text-sm font-medium text-red-300 hover:bg-red-500/30">Eliminar chat</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {notice && (
         <div role="status" className="glass-panel absolute top-5 left-1/2 z-50 -translate-x-1/2 rounded-full px-4 py-2 text-xs text-foreground/90">{notice}</div>
@@ -823,7 +953,14 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
   );
 }
 
-function MessageText({ text, alternate = false }: { text: string; alternate?: boolean }) {
+function MessageText({ text, alternate = false, query = "" }: { text: string; alternate?: boolean; query?: string }) {
+  if (query) {
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const parts = text.split(new RegExp(`(${escaped})`, "gi"));
+    return <span className={alternate ? "iu-text-flow-alt" : "iu-text-flow"}>{parts.map((part, index) =>
+      index % 2 ? <mark key={index} className="rounded-sm bg-(--tint)/30 text-foreground">{part}</mark> : part,
+    )}</span>;
+  }
   const parts = text.split(/(\p{Extended_Pictographic}(?:[\uFE0F\p{Emoji_Modifier}]|\u200D\p{Extended_Pictographic})*)/u);
   return <span className={alternate ? "iu-text-flow-alt" : "iu-text-flow"}>{parts.map((part, index) =>
     /\p{Extended_Pictographic}/u.test(part) ? <span key={index} className="text-foreground">{part}</span> : part,

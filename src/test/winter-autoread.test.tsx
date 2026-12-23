@@ -30,6 +30,11 @@ function mount(inCall = false) {
   return render(<IuChat open onOpenChange={vi.fn()} onMode={vi.fn()} height={650} onHeight={vi.fn()} maxHeight={800} minHeight={230} inCall={inCall} levelRef={{ current: null }} onCallEnd={vi.fn()} />);
 }
 
+function openTool(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: "Mostrar herramientas" }));
+  fireEvent.click(screen.getByRole("button", { name }));
+}
+
 beforeEach(() => {
   requested = []; played = []; blobs = new WeakMap(); urls = new Map();
   Object.defineProperty(HTMLElement.prototype, "scrollTo", { configurable: true, value: vi.fn() });
@@ -50,7 +55,7 @@ afterEach(() => { cleanup(); Reflect.deleteProperty(HTMLElement.prototype, "scro
 describe("Lectura automática de Winter", () => {
   it("lee toda la guía al abrirla, en orden y sin un segundo toque", async () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Comandos de Winter" }));
+    openTool("Comandos");
     await waitFor(() => expect(played.join(" ")).toBe(COMMAND_HELP_TEXT));
     expect(requested).toEqual(played);
     expect(screen.getByRole("button", { name: "Escuchar comandos" })).toBeInTheDocument();
@@ -64,8 +69,8 @@ describe("Lectura automática de Winter", () => {
   });
   it("respeta el silencio voluntario al abrir los comandos", async () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "Silenciar voz" }));
-    fireEvent.click(screen.getByRole("button", { name: "Comandos de Winter" }));
+    openTool("Silenciar voz");
+    openTool("Comandos");
     expect(screen.getByRole("button", { name: "Escuchar comandos" })).toBeInTheDocument();
     expect(requested).toEqual([]);
     expect(played).toEqual([]);
@@ -102,6 +107,7 @@ describe("Lectura automática de Winter", () => {
     expect(recognizers).toHaveLength(1);
     await act(async () => recognizers[0]?.onresult?.({ resultIndex: 0, results: [{ 0: { transcript: "Winter, apaga la voz" }, length: 1, isFinal: true }] }));
     expect(recognizers).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar herramientas" }));
     expect(screen.getByRole("button", { name: "Activar voz" })).toBeInTheDocument();
     expect(requested).toEqual([]);
   });
