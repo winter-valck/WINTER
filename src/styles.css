@@ -656,3 +656,120 @@
   .winter-intro-progress { margin: 0; }
   .winter-intro-controls button { min-height: 44px; font-size: 12px; }
 }
+
+/* Presentation surfaces and controls */
+.winter-intro {
+  background:
+    radial-gradient(ellipse 58% 35% at 50% 20%, transparent 34%, color-mix(in oklch, var(--background) 25%, transparent) 80%),
+    linear-gradient(180deg, transparent 20%, color-mix(in oklch, var(--background) 38%, transparent) 40%, var(--background) 100%);
+}
+.winter-intro::before {
+  content: "";
+  position: absolute;
+  inset: clamp(10px, 1.5vw, 24px);
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 12%, transparent);
+  border-radius: clamp(18px, 2vw, 32px);
+  pointer-events: none;
+}
+.winter-intro-header { z-index: 2; }
+.winter-intro-header-actions { display: flex; align-items: center; gap: 8px; }
+.winter-intro-header-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+.winter-intro-header-actions button[aria-label] {
+  width: 40px;
+  padding: 0;
+  color: var(--orb-tint);
+}
+.winter-intro-track {
+  position: absolute;
+  top: max(82px, calc(env(safe-area-inset-top) + 66px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  width: min(1320px, calc(100% - 64px));
+  pointer-events: none;
+}
+.winter-intro-track span {
+  flex: 1;
+  height: 2px;
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--orb-tint) 14%, transparent);
+  overflow: hidden;
+}
+.winter-intro-track i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--orb-accent);
+  transform-origin: left;
+  transition: transform .35s ease;
+}
+.winter-intro-welcome, .winter-intro-scene { scrollbar-width: thin; }
+.winter-intro-welcome .winter-intro-eyebrow, .winter-intro-scene-meta .winter-intro-eyebrow {
+  color: color-mix(in oklch, var(--orb-accent) 80%, var(--hint));
+  font-size: 10px;
+  font-weight: 500;
+}
+.winter-intro h2 { letter-spacing: -.06em; }
+.winter-intro-primary {
+  min-height: 48px;
+  padding: 14px 25px;
+  font-size: 14px;
+  font-weight: 500;
+  background: linear-gradient(135deg,
+    color-mix(in oklch, var(--orb-tint) 20%, var(--background)),
+    color-mix(in oklch, var(--orb-tint) 8%, var(--background)));
+  box-shadow: 0 8px 30px color-mix(in oklch, var(--orb-tint) 12%, transparent),
+    inset 0 1px 0 color-mix(in oklch, var(--orb-tint) 24%, transparent);
+}
+.winter-intro-primary:disabled { opacity: .55; cursor: wait; }
+.winter-intro-details {
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 18%, transparent);
+  border-radius: 18px;
+  background: color-mix(in oklch, var(--orb-tint) 4%, var(--background));
+  overflow: hidden;
+}
+.winter-intro-details > div + div {
+  border-left-color: color-mix(in oklch, var(--orb-tint) 14%, transparent);
+}
+.winter-intro-notice { margin-top: 16px; font-size: 12px; }
+.winter-intro-scene {
+  animation: winter-scene-enter .85s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes winter-scene-enter {
+  from { opacity: 0; translate: 0 10px; filter: blur(3px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+@media (max-width: 959px) {
+  .winter-intro-welcome, .winter-intro-scene {
+    max-height: calc(57dvh - 16px);
+    overflow-y: auto;
+  }
+}
+@media (max-width: 600px) {
+  .winter-intro-header-actions { gap: 5px; }
+  .winter-intro-header-actions button[aria-label] { width: 36px; min-height: 36px; }
+  .winter-intro-track { width: calc(100% - 40px); top: max(72px, calc(env(safe-area-inset-top) + 56px)); }
+  .winter-intro-primary { min-height: 44px; font-size: 13px; }
+  .winter-intro-details { border-radius: 14px; }
+}
+@media (min-width: 960px) and (min-height: 520px) {
+  .winter-intro {
+    background: linear-gradient(90deg, transparent 0%,
+      color-mix(in oklch, var(--background) 8%, transparent) 38%,
+      color-mix(in oklch, var(--background) 90%, transparent) 57%, var(--background) 100%);
+  }
+  .winter-intro-welcome, .winter-intro-scene { max-height: calc(100dvh - 150px); }
+  .winter-intro-details strong { font-size: 13px; }
+  .winter-intro-details span { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-intro-scene { animation: none; }
+  .winter-intro-track i { transition: none; }
+}

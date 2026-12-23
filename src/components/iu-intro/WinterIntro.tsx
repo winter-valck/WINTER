@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   Camera,
   Command,
@@ -103,24 +102,32 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
 
   const speakFallback = (position: number, run = ++fallbackRun.current) => {
     if (!("speechSynthesis" in window)) {
-      setNotice("La voz no está disponible. Puedes recorrer las escenas con las flechas.");
+      setNotice("La voz no está disponible. Puedes continuar con el botón de la escena.");
+      if (position === INTRO_SCENES.length - 1) setFinished(true);
       return;
     }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(INTRO_SCENES[position]!.narration);
     utterance.voice = window.speechSynthesis.getVoices().find((voice) => voice.lang.startsWith("es")) ?? null;
     utterance.lang = "es-CO";
-    utterance.rate = 1.12;
-    utterance.pitch = 1.08;
+    utterance.rate = 1;
+    utterance.pitch = 1.03;
     utterance.volume = mutedRef.current ? 0 : 1;
     fallbackVoice.current = utterance;
-    utterance.onstart = () => onMode("speaking");
+    utterance.onstart = () => { setNotice(""); onMode("speaking"); };
+    utterance.onboundary = (event) => {
+      if (run === fallbackRun.current) setProgress(Math.min(1, event.charIndex / Math.max(1, utterance.text.length)));
+    };
     utterance.onend = () => {
       if (run !== fallbackRun.current) return;
       if (position === INTRO_SCENES.length - 1) { setFinished(true); setProgress(1); onMode("idle"); }
-      else { setIndex(position + 1); speakFallback(position + 1, run); }
+      else { setIndex(position + 1); setProgress(0); speakFallback(position + 1, run); }
     };
-    utterance.onerror = () => { if (run === fallbackRun.current) setNotice("No pude reproducir la voz. Puedes continuar con las flechas."); };
+    utterance.onerror = () => {
+      if (run !== fallbackRun.current) return;
+      setNotice("No pude reproducir la voz. Puedes continuar con el botón de la escena.");
+      if (position === INTRO_SCENES.length - 1) setFinished(true);
+    };
     window.speechSynthesis.speak(utterance);
   };
 
@@ -196,6 +203,7 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
   };
   const navigate = (next: number) => {
     if (next < 0 || next >= INTRO_SCENES.length) return;
+    setNotice("");
     pausedRef.current = false;
     setPaused(false);
     setFinished(false);
@@ -227,10 +235,23 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
         <span className="winter-intro-signature">
           WINTER<span>COMPAÑERA DE LUZ</span>
         </span>
-        <button type="button" onClick={enter}>
-          Saltar presentación
-        </button>
+        <div className="winter-intro-header-actions">
+          {started && <>
+            <button type="button" onClick={togglePause} aria-label={paused ? "Continuar presentación" : "Pausar presentación"}>
+              {paused ? <Play size={16} /> : <Pause size={16} />}
+            </button>
+            <button type="button" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Activar sonido" : "Silenciar"}>
+              {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            </button>
+          </>}
+          <button type="button" onClick={enter}>Saltar presentación</button>
+        </div>
       </header>
+      {started && <div className="winter-intro-track" aria-label={`Escena ${index + 1} de ${INTRO_SCENES.length}`}>
+        {INTRO_SCENES.map((_, position) => <span key={position}>
+          <i style={{ transform: `scaleX(${position < index ? 1 : position === index ? Math.max(.12, progress) : 0})` }} />
+        </span>)}
+      </div>}
       {!started ? (
         <div className="winter-intro-welcome">
           <span className="winter-intro-eyebrow">QUIÉN SOY · QUÉ PODEMOS HACER</span>
@@ -277,76 +298,22 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
               </div>
             )}
             <p className="sr-only">{scene.narration}</p>
-            {index === INTRO_SCENES.length - 1 && (
+            {notice && <p className="winter-intro-notice" role="status">{notice}</p>}
+            {notice && index < INTRO_SCENES.length - 1 && (
+              <button className="winter-intro-primary" type="button" onClick={() => navigate(index + 1)}>
+                Continuar <ArrowRight size={17} />
+              </button>
+            )}
+            {index === INTRO_SCENES.length - 1 && finished && (
               <button
                 className="winter-intro-primary winter-intro-enter"
                 type="button"
                 onClick={enter}
               >
-                Entrar a Winter <ArrowRight size={17} />
+                Empezamos <ArrowRight size={17} />
               </button>
             )}
           </div>
-          <footer className="winter-intro-footer">
-            {notice && (
-              <p className="winter-intro-notice" role="status">
-                {notice}
-              </p>
-            )}
-            <div className="winter-intro-controls">
-              <button type="button" onClick={begin} aria-label="Repetir desde el inicio"><Play size={16} /><span>Repetir</span></button>
-              <button
-                type="button"
-                aria-label="Escena anterior"
-                disabled={index === 0}
-                onClick={() => navigate(index - 1)}
-              >
-                <ArrowLeft size={18} />
-              </button>
-              <button
-                type="button"
-                aria-label={paused ? "Continuar presentación" : "Pausar presentación"}
-                onClick={togglePause}
-              >
-                {paused ? <Play size={16} /> : <Pause size={16} />}
-                <span>{paused ? "Continuar" : "Pausar"}</span>
-              </button>
-              <button
-                type="button"
-                aria-label={muted ? "Activar sonido" : "Silenciar"}
-                onClick={() => setMuted((value) => !value)}
-              >
-                {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-                <span>{muted ? "Activar" : "Sonido"}</span>
-              </button>
-              <button
-                type="button"
-                aria-label="Escena siguiente"
-                disabled={index === INTRO_SCENES.length - 1}
-                onClick={() => navigate(index + 1)}
-              >
-                <ArrowRight size={18} />
-              </button>
-            </div>
-            <div
-              className="winter-intro-progress"
-              aria-label={
-                finished
-                  ? "Presentación terminada"
-                  : `Escena ${index + 1} de ${INTRO_SCENES.length}`
-              }
-            >
-              {INTRO_SCENES.map((_, position) => (
-                <span key={position}>
-                  <i
-                    style={{
-                      transform: `scaleX(${position < index ? 1 : position === index ? progress : 0})`,
-                    }}
-                  />
-                </span>
-              ))}
-            </div>
-          </footer>
         </>
       )}
     </section>
