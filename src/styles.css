@@ -613,3 +613,46 @@
   .iu-orb-dust span { animation: none; }
   .iu-chat-shell::before, .iu-chat-shell::after, .iu-chat-orb::before, .iu-text-flow, .iu-text-flow-alt, .iu-rise, .iu-visual-panel { animation: none; }
 }
+
+
+/* Desktop presentation keeps the orb and the scene visible side by side. */
+@media (min-width: 960px) and (min-height: 520px) {
+  [data-introduction="on"] .winter-orb-stage {
+    transform: translateX(-25%) scale(.74) !important;
+  }
+  .winter-intro {
+    background: linear-gradient(90deg,
+      transparent 0%,
+      color-mix(in oklch, var(--background) 8%, transparent) 38%,
+      color-mix(in oklch, var(--background) 90%, transparent) 57%,
+      var(--background) 100%);
+  }
+  .winter-intro-welcome, .winter-intro-scene {
+    top: 50%;
+    left: 54%;
+    width: min(43%, 720px);
+    max-height: calc(100dvh - 180px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    transform: translateY(-50%);
+    text-align: left;
+  }
+  .winter-intro-scene-meta { justify-content: flex-start; }
+  .winter-intro h2 { font-size: clamp(36px, 4.2vw, 68px); }
+  .winter-intro-welcome p, .winter-intro-subtitle {
+    margin-inline: 0;
+    font-size: clamp(15px, 1.25vw, 20px);
+  }
+  .winter-intro-example { margin-inline: 0; text-wrap: pretty; }
+  .winter-intro-details { margin-inline: 0; }
+  .winter-intro-details > div { padding: 16px 12px; }
+  .winter-intro-details span { font-size: 12px; text-wrap: pretty; }
+  .winter-intro-footer {
+    left: 54%;
+    right: 3%;
+    bottom: max(28px, env(safe-area-inset-bottom));
+    text-align: left;
+  }
+  .winter-intro-progress { margin: 0; }
+  .winter-intro-controls button { min-height: 44px; font-size: 12px; }
+}

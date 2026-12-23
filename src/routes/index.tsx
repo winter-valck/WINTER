@@ -63,10 +63,10 @@ function Index() {
   const scale = open ? Math.min(1, Math.max(0.5, free / (vh * 0.62))) : 1;
 
   return (
-    <main data-mode={mode} className="iu-tint relative h-dvh w-full overflow-hidden bg-background">
+    <main data-mode={mode} data-introduction={introduction === true ? "on" : "off"} className="iu-tint relative h-dvh w-full overflow-hidden bg-background">
       <h1 className="sr-only">Winter</h1>
       <div
-        className="absolute inset-0 transition-transform duration-500 ease-out"
+        className="winter-orb-stage absolute inset-0 transition-transform duration-500 ease-out"
         style={{ transform: introduction ? "translateY(-24%) scale(0.78)" : `translateY(${-shift}px) scale(${scale})` }}
       >
         <IuOrb mode={mode} levelRef={levelRef} />
