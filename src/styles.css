@@ -1,0 +1,615 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* First encounter: the actual Winter body remains untouched behind this editorial overlay. */
+.winter-intro {
+  position: absolute; inset: 0; z-index: 30; isolation: isolate;
+  color: var(--orb-tint); font-family: var(--font-display);
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 22%, transparent 30%, color-mix(in oklch, var(--background) 14%, transparent) 72%, transparent 100%),
+    linear-gradient(180deg, transparent 22%, color-mix(in oklch, var(--background) 30%, transparent) 39%, color-mix(in oklch, var(--background) 91%, transparent) 63%, var(--background) 100%);
+}
+.winter-intro button { cursor: pointer; touch-action: manipulation; }
+.winter-intro button:focus-visible { outline: 2px solid var(--orb-tint); outline-offset: 5px; }
+.winter-intro-header {
+  position: absolute; top: max(26px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  width: min(1320px, calc(100% - 64px)); display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.winter-intro-signature { font-size: 12px; font-weight: 500; letter-spacing: .32em; }
+.winter-intro-signature span { display: block; margin-top: 8px; font-size: 7px; font-weight: 400; letter-spacing: .22em; color: var(--hint); }
+.winter-intro-header button {
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 20%, transparent); border-radius: 100px;
+  background: color-mix(in oklch, var(--background) 58%, transparent); color: var(--hint);
+  padding: 11px 17px; font: inherit; font-size: 10px; transition: color .25s ease, border-color .25s ease;
+}
+.winter-intro-header button:hover { color: var(--orb-tint); border-color: color-mix(in oklch, var(--orb-tint) 48%, transparent); }
+.winter-intro-welcome, .winter-intro-scene {
+  position: absolute; top: 46%; left: 50%; transform: translateX(-50%);
+  width: min(860px, calc(100% - 48px)); text-align: center;
+}
+.winter-intro-welcome { width: min(660px, calc(100% - 48px)); top: 48%; }
+.winter-intro-scene { animation: winter-intro-reveal .65s cubic-bezier(.22, 1, .36, 1) both; }
+.winter-intro-scene-meta { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.winter-intro-eyebrow { color: var(--hint); font-size: 9px; letter-spacing: .25em; line-height: 1.7; }
+.winter-intro-count { color: color-mix(in oklch, var(--orb-tint) 72%, var(--hint)); font-size: 9px; letter-spacing: .12em; white-space: nowrap; }
+.winter-intro-count::before { content: ""; display: inline-block; width: 22px; height: 1px; margin: 0 14px 3px 0; background: color-mix(in oklch, var(--orb-tint) 30%, transparent); }
+.winter-intro h2 {
+  margin: 17px 0 14px; color: color-mix(in oklch, var(--orb-tint) 94%, var(--foreground));
+  font-size: clamp(36px, 5vw, 66px); font-weight: 400; letter-spacing: -.055em; line-height: 1.08; text-wrap: balance;
+}
+.winter-intro h2 em { font-style: normal; color: var(--orb-accent); }
+.winter-intro-welcome p, .winter-intro-subtitle {
+  max-width: 680px; margin-inline: auto; color: var(--hint);
+  font-size: clamp(13px, 1.45vw, 16px); line-height: 1.7; text-wrap: balance;
+}
+.winter-intro-primary {
+  display: inline-flex; justify-content: center; align-items: center; gap: 12px; margin-top: 25px; padding: 15px 24px;
+  background: color-mix(in oklch, var(--orb-tint) 11%, var(--background));
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 46%, transparent); border-radius: 100px;
+  color: var(--orb-tint); font: inherit; font-size: 12px;
+  box-shadow: 0 10px 40px color-mix(in oklch, var(--orb-tint) 7%, transparent);
+  transition: background .3s ease, border-color .3s ease, translate .3s ease;
+}
+.winter-intro-primary:hover { translate: 0 -2px; background: color-mix(in oklch, var(--orb-tint) 17%, var(--background)); border-color: color-mix(in oklch, var(--orb-tint) 70%, transparent); }
+.winter-intro-footnote { display: block; margin-top: 17px; font-size: 9px; letter-spacing: .05em; color: var(--hint); }
+.winter-intro-example { max-width: 480px; margin: 22px auto 0; color: color-mix(in oklch, var(--orb-tint) 86%, var(--foreground)); font-size: 15px; line-height: 1.55; text-wrap: balance; }
+.winter-intro-example span { display: block; margin-bottom: 7px; color: var(--hint); font-size: 8px; letter-spacing: .22em; }
+.winter-intro-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 850px; margin: 28px auto 0; border-top: 1px solid color-mix(in oklch, var(--orb-tint) 16%, transparent); border-bottom: 1px solid color-mix(in oklch, var(--orb-tint) 16%, transparent); }
+.winter-intro-details > div { min-width: 0; padding: 20px 24px 21px; }
+.winter-intro-details > div + div { border-left: 1px solid color-mix(in oklch, var(--orb-tint) 14%, transparent); }
+.winter-intro-details svg { width: 17px; height: 17px; margin-bottom: 11px; color: var(--orb-accent); stroke-width: 1.35; }
+.winter-intro-details strong { display: block; color: color-mix(in oklch, var(--orb-tint) 88%, var(--foreground)); font-size: 12px; font-weight: 500; }
+.winter-intro-details span { display: block; margin-top: 7px; color: var(--hint); font-size: 10px; line-height: 1.55; text-wrap: balance; }
+.winter-intro-enter { margin-top: 22px; padding-block: 13px; }
+.winter-intro-footer { position: absolute; bottom: max(23px, env(safe-area-inset-bottom)); left: 32px; right: 32px; text-align: center; }
+.winter-intro-controls {
+  display: inline-flex; justify-content: center; align-items: center; gap: 3px; margin-bottom: 15px; padding: 4px;
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 14%, transparent); border-radius: 100px;
+  background: color-mix(in oklch, var(--background) 72%, transparent); backdrop-filter: blur(16px);
+}
+.winter-intro-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 40px; min-height: 40px; padding: 0 12px; background: none; border: none; border-radius: 100px; color: var(--hint); font: inherit; font-size: 10px; transition: color .25s ease, background .25s ease; }
+.winter-intro-controls button:hover:not(:disabled) { color: var(--orb-tint); background: color-mix(in oklch, var(--orb-tint) 8%, transparent); }
+.winter-intro-controls button:disabled { opacity: .22; cursor: default; }
+.winter-intro-progress { display: flex; gap: 6px; max-width: 250px; margin: auto; }
+.winter-intro-progress > span { height: 2px; flex: 1; background: color-mix(in oklch, var(--orb-tint) 16%, transparent); overflow: hidden; }
+.winter-intro-progress i { display: block; width: 100%; height: 100%; background: var(--orb-tint); transform-origin: left; transition: transform .2s linear; }
+.winter-intro-notice { max-width: 520px; margin: 0 auto 9px; color: var(--hint); font-size: 9px; line-height: 1.5; }
+@keyframes winter-intro-reveal { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 600px) {
+  .winter-intro-header { width: calc(100% - 36px); top: max(19px, env(safe-area-inset-top)); }
+  .winter-intro-header button { padding: 10px 12px; font-size: 9px; }
+  .winter-intro-signature { font-size: 10px; }
+  .winter-intro-signature span { font-size: 6px; }
+  .winter-intro-scene { top: 39%; width: calc(100% - 34px); }
+  .winter-intro-welcome { top: 43%; width: calc(100% - 42px); }
+  .winter-intro-scene-meta { gap: 10px; }
+  .winter-intro-eyebrow, .winter-intro-count { font-size: 8px; }
+  .winter-intro-count::before { width: 14px; margin-right: 9px; }
+  .winter-intro h2 { margin: 13px 0 11px; font-size: clamp(29px, 8vw, 41px); }
+  .winter-intro-subtitle, .winter-intro-welcome p { font-size: 12px; line-height: 1.6; }
+  .winter-intro-details { margin-top: 21px; }
+  .winter-intro-details > div { padding: 16px 9px 17px; }
+  .winter-intro-details svg { width: 16px; height: 16px; margin-bottom: 9px; }
+  .winter-intro-details strong { font-size: 10px; }
+  .winter-intro-details span { margin-top: 6px; font-size: 9px; line-height: 1.45; }
+  .winter-intro-example { margin-top: 18px; font-size: 13px; }
+  .winter-intro-primary { margin-top: 21px; padding: 14px 20px; font-size: 11px; }
+  .winter-intro-enter { margin-top: 17px; padding-block: 11px; }
+  .winter-intro-footnote { font-size: 8px; }
+  .winter-intro-footer { left: 16px; right: 16px; bottom: max(15px, env(safe-area-inset-bottom)); }
+  .winter-intro-controls { margin-bottom: 12px; }
+  .winter-intro-controls button { min-height: 38px; min-width: 38px; padding-inline: 10px; font-size: 9px; }
+  .winter-intro-progress { max-width: 220px; }
+}
+@media (max-height: 740px) {
+  .winter-intro-scene { top: 34%; max-height: calc(66dvh - 112px); overflow-y: auto; scrollbar-width: thin; }
+  .winter-intro-welcome { top: 38%; }
+  .winter-intro h2 { margin-block: 10px; font-size: clamp(27px, 6vh, 40px); }
+  .winter-intro-details { margin-top: 16px; }
+  .winter-intro-details > div { padding-block: 12px; }
+  .winter-intro-details svg { margin-bottom: 7px; }
+  .winter-intro-example { margin-top: 13px; }
+  .winter-intro-enter { margin-top: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-intro-scene { animation: none; }
+  .winter-intro-progress i, .winter-intro-primary, .winter-intro-controls button { transition: none; }
+}
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --color-hint: var(--hint);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  color-scheme: dark;
+  --background: oklch(0 0 0);
+  --foreground: oklch(0.96 0.02 210);
+  --hint: oklch(0.6 0.02 230);
+  /* Stand-ins for the body's own colours, which the orb overwrites live once it starts. */
+  --orb-tint: oklch(0.62 0.17 230);
+  --orb-accent: oklch(0.52 0.2 300);
+  --orb-idle-rim: oklch(0.66 0.15 215);
+  --orb-idle-deep: oklch(0.38 0.17 260);
+  --orb-idle-accent: oklch(0.5 0.2 295);
+  --orb-idle-core: oklch(0.68 0.14 205);
+  --orb-listening-rim: oklch(0.66 0.17 155);
+  --orb-listening-deep: oklch(0.38 0.11 180);
+  --orb-listening-accent: oklch(0.6 0.13 200);
+  --orb-listening-core: oklch(0.7 0.15 150);
+  --orb-thinking-rim: oklch(0.58 0.2 315);
+  --orb-thinking-deep: oklch(0.34 0.19 290);
+  --orb-thinking-accent: oklch(0.55 0.21 355);
+  --orb-thinking-core: oklch(0.66 0.17 330);
+  --orb-speaking-rim: oklch(0.6 0.16 235);
+  --orb-speaking-deep: oklch(0.35 0.18 265);
+  --orb-speaking-accent: oklch(0.58 0.19 25);
+  --orb-speaking-core: oklch(0.68 0.15 220);
+  --listening-shadow: 0 2px 6px var(--background), 0 0 16px var(--background);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.85 0.14 205);
+  --primary-foreground: oklch(0.15 0.03 230);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+/* Winter: the interface wears the body's own colour, published live by the orb itself. */
+@property --tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.87 0.16 205);
+}
+@property --tint-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.74 0.17 300);
+}
+.iu-tint {
+  --tint: var(--orb-tint);
+  --tint-2: var(--orb-accent);
+  /* The orb already eases its own colour; this only smooths the steps it publishes. */
+  transition: --tint 0.18s linear, --tint-2 0.18s linear;
+}
+
+.glass-panel {
+  background:
+    linear-gradient(180deg, oklch(0 0 0 / 0.42), oklch(0 0 0 / 0.58)),
+    linear-gradient(115deg, color-mix(in oklab, var(--tint) 7%, transparent), color-mix(in oklab, var(--tint-2) 6%, transparent));
+  backdrop-filter: blur(14px) saturate(170%);
+  border: 1px solid color-mix(in oklab, var(--tint) 22%, transparent);
+  box-shadow:
+    0 0 60px -20px color-mix(in oklab, var(--tint) 55%, transparent),
+    0 0 90px -34px color-mix(in oklab, var(--tint-2) 45%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--tint) 30%, transparent);
+}
+.iu-send {
+  background-image: linear-gradient(135deg, var(--tint), var(--tint-2));
+}
+.glass-bubble {
+  background-color: color-mix(in oklab, var(--tint) 8%, oklch(0 0 0 / 0.35));
+  border: 1px solid color-mix(in oklab, var(--tint) 22%, transparent);
+}
+.iu-fade { mask-image: linear-gradient(to bottom, transparent, black 22%); }
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+.iu-fade-x { mask-image: linear-gradient(to right, black 88%, transparent); }
+
+/* Premium chat: a ring of light that keeps turning in Winter's own colours. */
+@property --iu-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes iu-spin { to { --iu-angle: 360deg; } }
+@keyframes iu-flow { to { background-position: 300% 50%; } }
+@keyframes iu-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.iu-chat-shell {
+  isolation: isolate;
+  bottom: max(3.75rem, calc(env(safe-area-inset-bottom) + 2.5rem));
+  background: transparent;
+  backdrop-filter: blur(4px) saturate(120%);
+  border-color: color-mix(in oklab, var(--tint) 45%, transparent);
+  box-shadow:
+    0 0 28px -12px color-mix(in oklab, var(--tint) 65%, transparent),
+    0 0 48px -24px color-mix(in oklab, var(--tint-2) 55%, transparent),
+    inset 0 0 16px -10px var(--tint);
+}
+.iu-chat-shell::before,
+.iu-chat-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: iu-spin 7s linear infinite;
+}
+/* The turning edge of light. */
+.iu-chat-shell::before {
+  padding: 1.8px;
+  background: conic-gradient(
+    from var(--iu-angle),
+    color-mix(in oklab, var(--tint) 18%, transparent) 0deg,
+    color-mix(in oklab, var(--tint) 85%, var(--foreground)) 50deg,
+    var(--tint-2) 110deg,
+    transparent 170deg,
+    transparent 190deg,
+    var(--tint-2) 230deg,
+    var(--tint) 290deg,
+    transparent 350deg
+  );
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* Light stays at the edge, leaving the centre transparent. */
+.iu-chat-shell::after {
+  inset: 1px;
+  border-radius: inherit;
+  background: none;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--tint) 40%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--tint-2) 30%, transparent);
+  animation: none;
+}
+
+/* Words that shimmer through the orb's colours. */
+.iu-text-flow,
+.iu-text-flow-alt {
+  background-size: 300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: iu-flow 8s linear infinite;
+}
+.iu-text-flow {
+  background-image: linear-gradient(90deg, var(--tint), var(--tint-2), oklch(0.97 0.02 250), var(--tint), var(--tint-2), var(--tint));
+}
+.iu-text-flow-alt {
+  background-image: linear-gradient(90deg, oklch(0.97 0.02 250), var(--tint-2), var(--tint), oklch(0.97 0.02 250), var(--tint-2), oklch(0.97 0.02 250));
+  animation-duration: 10s;
+  animation-direction: reverse;
+}
+.iu-bubble-winter,
+.iu-bubble-me {
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 180ms, border-color 180ms;
+}
+.iu-bubble-winter {
+  background: color-mix(in oklab, var(--tint) 3%, transparent);
+}
+.iu-bubble-me {
+  background: color-mix(in oklab, var(--tint-2) 7%, transparent);
+  border-color: color-mix(in oklab, var(--tint-2) 14%, transparent);
+}
+.iu-bubble-winter:hover,
+.iu-bubble-winter[data-expanded="true"] {
+  background: color-mix(in oklab, var(--tint) 8%, transparent);
+  border-color: color-mix(in oklab, var(--tint) 22%, transparent);
+}
+.iu-bubble-me:hover,
+.iu-bubble-me[data-expanded="true"] {
+  background: color-mix(in oklab, var(--tint-2) 11%, transparent);
+  border-color: color-mix(in oklab, var(--tint-2) 28%, transparent);
+}
+.iu-bubble-winter:focus-visible,
+.iu-bubble-me:focus-visible {
+  outline: 1px solid var(--tint);
+  outline-offset: 2px;
+}
+.iu-message-details {
+  animation: iu-rise 180ms ease-out both;
+}
+.iu-rise { animation: iu-rise 0.5s cubic-bezier(.2,.8,.2,1) both; }
+
+.iu-message-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 1.25;
+  color: color-mix(in oklab, var(--foreground) 65%, transparent);
+  transition: color 180ms, background-color 180ms;
+}
+.iu-message-action svg { width: 12px; height: 12px; flex-shrink: 0; }
+.iu-message-action:hover, .iu-message-action[aria-pressed="true"] {
+  color: var(--tint);
+  background-color: color-mix(in oklab, var(--tint) 12%, transparent);
+}
+.iu-message-action:focus-visible { outline: 1px solid var(--tint); outline-offset: 2px; }
+.iu-message-action:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* A visible miniature orb opens the chat; its outer ring turns continuously. */
+.iu-chat-orb {
+  bottom: max(3rem, calc(env(safe-area-inset-bottom) + 2rem));
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  isolation: isolate;
+  outline: none;
+  filter: drop-shadow(0 0 14px color-mix(in oklab, var(--tint) 62%, transparent));
+  transition: opacity 350ms, scale 350ms, filter 250ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.iu-chat-orb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--iu-angle), transparent 0deg, var(--tint) 55deg, var(--tint-2) 125deg, transparent 205deg, var(--tint) 285deg, transparent 360deg);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: iu-spin 4.5s linear infinite;
+}
+.iu-chat-orb::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(circle at 35% 28%, color-mix(in oklab, var(--tint) 42%, transparent), color-mix(in oklab, var(--tint-2) 16%, transparent) 50%, oklch(0 0 0 / 0.8) 78%);
+  box-shadow: inset 0 0 16px color-mix(in oklab, var(--tint) 25%, transparent), 0 0 22px color-mix(in oklab, var(--tint-2) 20%, transparent);
+}
+.iu-chat-orb__core {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid color-mix(in oklab, var(--tint) 30%, transparent);
+  border-radius: inherit;
+  color: var(--foreground);
+  background: radial-gradient(circle at 40% 30%, color-mix(in oklab, var(--tint) 20%, transparent), transparent 72%);
+}
+.iu-chat-orb:hover, .iu-chat-orb:focus-visible {
+  filter: drop-shadow(0 0 22px color-mix(in oklab, var(--tint) 85%, transparent));
+}
+.iu-chat-orb:focus-visible { outline: 1px solid var(--tint); outline-offset: 4px; }
+
+.iu-icon-button, .iu-control-button, .iu-visual-action {
+  transition: color 180ms, background-color 180ms, border-color 180ms, opacity 180ms;
+}
+.iu-icon-button:hover, .iu-control-button:hover {
+  color: var(--foreground);
+  background-color: color-mix(in oklab, var(--tint) 12%, transparent);
+}
+.iu-icon-button:focus-visible, .iu-control-button:focus-visible, .iu-visual-action:focus-visible {
+  outline: 1px solid var(--tint);
+  outline-offset: 2px;
+}
+.iu-segmented {
+  background: color-mix(in oklab, var(--tint) 7%, transparent);
+  border: 1px solid color-mix(in oklab, var(--tint) 18%, transparent);
+}
+.iu-segmented button { color: color-mix(in oklab, var(--foreground) 62%, transparent); }
+.iu-segmented button[aria-pressed="true"] {
+  color: var(--foreground);
+  background: linear-gradient(120deg, color-mix(in oklab, var(--tint) 25%, transparent), color-mix(in oklab, var(--tint-2) 18%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 35%, transparent);
+}
+.iu-visual-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in oklab, var(--tint) 28%, transparent);
+  border-radius: 999px;
+  color: color-mix(in oklab, var(--foreground) 82%, transparent);
+  font-size: 12px;
+}
+.iu-visual-action svg { width: 14px; height: 14px; }
+.iu-visual-action:hover { background: color-mix(in oklab, var(--tint) 12%, transparent); color: var(--foreground); }
+.iu-visual-action:disabled { opacity: 0.35; }
+.iu-visual-panel { animation: iu-visual-enter 320ms cubic-bezier(.2,.8,.2,1) both; }
+.iu-listening-text {
+  color: var(--orb-tint);
+  top: 74%;
+  transform: translateY(-50%);
+  text-shadow: var(--listening-shadow);
+  max-height: 5.5rem;
+  overflow: hidden;
+  text-wrap: balance;
+}
+.iu-listening-text[data-chat-open="true"] {
+  top: auto;
+  bottom: calc(var(--listening-chat-height) + max(3.75rem, calc(env(safe-area-inset-bottom) + 2.5rem)) + 1rem);
+  transform: none;
+}
+.iu-listening-text span {
+  line-height: 1.7;
+  transition: color 600ms ease;
+}
+.iu-orb-dust {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: min(72vmin, 640px); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.iu-orb-dust span {
+  position: absolute;
+  width: 2px; height: 2px;
+  border-radius: 50%;
+  background: var(--orb-tint);
+  opacity: .3;
+  animation: iu-dust-breathe 7s ease-in-out infinite alternate;
+}
+.iu-orb-dust .iu-orb-star {
+  width: 7px; height: 7px; border-radius: 0;
+  background: var(--orb-accent);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.iu-orb-dust span:nth-child(1) { left: 15%; top: 27%; }
+.iu-orb-dust span:nth-child(2) { left: 35%; top: 9%; animation-delay: -2s; }
+.iu-orb-dust span:nth-child(3) { left: 73%; top: 16%; animation-delay: -4s; }
+.iu-orb-dust span:nth-child(4) { left: 90%; top: 37%; }
+.iu-orb-dust span:nth-child(5) { left: 83%; top: 70%; animation-delay: -3s; }
+.iu-orb-dust span:nth-child(6) { left: 64%; top: 90%; }
+.iu-orb-dust span:nth-child(7) { left: 27%; top: 83%; animation-delay: -5s; }
+.iu-orb-dust span:nth-child(8) { left: 8%; top: 60%; }
+.iu-orb-dust span:nth-child(9) { left: 49%; top: 4%; animation-delay: -1s; }
+.iu-orb-dust span:nth-child(10) { left: 94%; top: 56%; }
+.iu-orb-dust span:nth-child(11) { left: 42%; top: 96%; animation-delay: -4s; }
+.iu-orb-dust span:nth-child(12) { left: 3%; top: 42%; }
+@keyframes iu-dust-breathe { to { opacity: .55; translate: 0 -4px; } }
+@keyframes iu-visual-enter { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+
+@media (max-width: 640px) {
+  .glass-panel { backdrop-filter: blur(9px) saturate(130%); }
+  .iu-chat-shell { inset-inline: 8px; }
+  .iu-visual-backdrop { padding: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iu-orb-dust span { animation: none; }
+  .iu-chat-shell::before, .iu-chat-shell::after, .iu-chat-orb::before, .iu-text-flow, .iu-text-flow-alt, .iu-rise, .iu-visual-panel { animation: none; }
+}
