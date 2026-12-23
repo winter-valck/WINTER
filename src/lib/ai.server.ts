@@ -1,10 +1,10 @@
 
 import { reasoningEffort } from "@/components/iu-chat/companion";
 
-type Message = { role: "user" | "assistant"; content: string; images?: string[] };
+type Message = { role: "user" | "assistant"; content: string; images?: string[] | undefined };
 
 export async function streamChat(messages: Message[], instructions: string, signal: AbortSignal) {
-  const key = process.env.OPENAI_API_KEY;
+  const key = process.env['OPENAI_API_KEY'];
   if (!key) throw new Error("Configura OPENAI_API_KEY para conversar con la IA.");
   const effort = reasoningEffort(messages.at(-1)?.content ?? "", messages.some((m) => !!m.images?.length));
   const response = await fetch("https://api.openai.com/v1/responses", {
@@ -12,10 +12,10 @@ export async function streamChat(messages: Message[], instructions: string, sign
     signal,
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+      model: process.env['OPENAI_MODEL'] || "gpt-4.1-mini",
       instructions,
       stream: true,
-      ...(process.env.OPENAI_REASONING === "1" ? { reasoning: { effort } } : {}),
+      ...(process.env['OPENAI_REASONING'] === "1" ? { reasoning: { effort } } : {}),
       input: messages.map((m) => m.role === "user" && m.images?.length
         ? { role: "user", content: [
             { type: "input_text", text: m.content || "Analiza esto." },

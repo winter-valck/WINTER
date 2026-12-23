@@ -1,14 +1,13 @@
-# Resultado de la limpieza
+# Verificación de Winter
 
-- Se eliminó la integración del SDK de Lovable y su configuración de compilación.
-- Se retiraron 45 componentes de interfaz sin referencias, un hook sin uso y metadatos generados de la plataforma.
-- El chat usa una conexión directa con OpenAI. Gemini TTS es opcional y la voz del navegador funciona como alternativa.
-- La grabación original de introducción no estaba incluida en el código recibido. La introducción usa la voz del navegador.
-- Se revisaron referencias textuales a la plataforma y no quedaron coincidencias en los archivos de código y documentación entregados.
-- Se comprobó la sintaxis de archivos TypeScript sin JSX y se ejecutaron siete comprobaciones aisladas de lógica correctamente.
+- Instalación de dependencias completada con npm.
+- Comprobación de tipos completada sin errores.
+- Vitest informó 12 archivos y 200 pruebas aprobadas.
+- Compilación de producción completada.
+- Vite arrancó en http://127.0.0.1:5173/ y la petición local devolvió HTTP 200 con HTML de Winter.
 
-## Pendiente de verificar
+## Avisos
 
-La instalación de dependencias no pudo completarse por un error de resolución de red de npm. Por ello no se verificaron la compilación completa, los tipos ni la suite de Vitest. Tampoco se probaron las llamadas reales a los proveedores ni el audio del dispositivo.
+Vite informa que vite-tsconfig-paths puede sustituirse por la resolución nativa de Vite. La compilación también advierte que algunos fragmentos superan 500 kB.
 
-Tras instalar las dependencias, ejecuta `npm run typecheck`, `npm test` y `npm run build`.
+La interfaz interactiva y la consola del navegador requieren comprobación visual. Las llamadas reales a los proveedores de IA y voz dependen de su configuración.

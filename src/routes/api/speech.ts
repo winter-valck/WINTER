@@ -21,10 +21,10 @@ export const Route = createFileRoute("/api/speech")({
     POST: async ({ request }) => {
       const parsed = Body.safeParse(await request.json().catch(() => null));
       if (!parsed.success) return new Response("Bad request", { status: 400 });
-      const key = process.env.GEMINI_API_KEY;
+      const key = process.env['GEMINI_API_KEY'];
       if (!key) return new Response("Speech unavailable", { status: 503 });
       try {
-        const model = process.env.GEMINI_TTS_MODEL || "gemini-2.5-pro-preview-tts";
+        const model = process.env['GEMINI_TTS_MODEL'] || "gemini-2.5-pro-preview-tts";
         const speech = winterSpeechRequest(parsed.data.text);
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
           method: "POST", signal: request.signal,
