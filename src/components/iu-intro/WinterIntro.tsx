@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import type { OrbMode } from "../iu-orb/orb-scene";
 import {
-  INTRO_COOKIE,
   INTRO_SCENES,
   type IntroDetail,
 } from "./intro";
@@ -66,12 +65,7 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
   const touchStart = useRef<number | null>(null);
   const scene = INTRO_SCENES[index]!;
 
-  const remember = () => {
-    const secure = location.protocol === "https:" ? "; Secure; SameSite=None; Partitioned" : "; SameSite=Lax";
-    document.cookie = `${INTRO_COOKIE}=1; Path=/; Max-Age=34560000${secure}`;
-  };
   const enter = () => {
-    remember();
     fallbackRun.current++;
     audio.current?.pause();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -132,7 +126,6 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
   };
 
   const begin = () => {
-    remember();
     pausedRef.current = false;
     setPaused(false);
     setFinished(false);

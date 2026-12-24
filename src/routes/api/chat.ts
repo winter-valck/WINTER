@@ -3,6 +3,7 @@ import { z } from "zod";
 import { streamChat } from "@/lib/ai.server";
 
 const Body = z.object({
+  language: z.enum(["es", "en", "hi"]).default("es"),
   timeZone: z.string().max(100).refine((value) => {
     try { new Intl.DateTimeFormat("es", { timeZone: value }).format(); return true; }
     catch { return false; }
@@ -66,7 +67,9 @@ export const Route = createFileRoute("/api/chat")({
         dateStyle: "full", timeStyle: "long", timeZone,
       }).format(new Date());
       try {
+        const responseLanguage = { es: "español", en: "inglés", hi: "hindi" }[parsed.data.language];
         const body = await streamChat(parsed.data.messages, INSTRUCTIONS +
+          "\nIdioma preferido de respuesta: " + responseLanguage + ". Respóndele en ese idioma salvo que solicite otro." +
           "\nContexto del dispositivo: " + deviceNow + ". Zona horaria: " + timeZone, request.signal);
         return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
       } catch {
