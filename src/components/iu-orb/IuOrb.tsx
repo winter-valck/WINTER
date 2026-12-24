@@ -3,6 +3,16 @@ import type { OrbMode, OrbScene } from "./orb-scene";
 
 type Props = { mode: OrbMode; levelRef?: { current: number | null } };
 
+const COSMIC_STARS = Array.from({ length: 96 }, (_, index) => {
+  const x = ((index * 73 + 29) % 997) / 10;
+  const y = ((index * 139 + 53) % 991) / 10;
+  const size = index % 29 === 0 ? 3 : index % 5 === 0 ? 2 : 1;
+  const duration = 5.5 + ((index * 7) % 75) / 10;
+  const delay = ((index * 13) % 90) / 10;
+  const opacity = 0.22 + ((index * 11) % 38) / 100;
+  return { x, y, size, duration, delay, opacity };
+});
+
 /** Winter's body: a living point-cloud orb. Its mood is driven by the parent. */
 export function IuOrb({ mode, levelRef }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -52,7 +62,19 @@ export function IuOrb({ mode, levelRef }: Props) {
         className={`absolute inset-0 transition-opacity duration-[1600ms] ease-out ${ready ? "opacity-100" : "opacity-0"}`}
       />
       <div className="iu-cosmos" aria-hidden="true">
-        {Array.from({ length: 18 }, (_, index) => <i key={index} />)}
+        {COSMIC_STARS.map((star, index) => (
+          <i
+            key={index}
+            style={{
+              left: `${star.x}%`,
+              top: `${star.y}%`,
+              width: `${star.size}px`,
+              opacity: star.opacity,
+              animationDuration: `${star.duration}s`,
+              animationDelay: `-${star.delay}s`,
+            }}
+          />
+        ))}
       </div>
     </div>
   );

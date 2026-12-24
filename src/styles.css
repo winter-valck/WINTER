@@ -1532,7 +1532,9 @@ main.iu-tint::before {
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
-  mask-image: radial-gradient(ellipse at center, transparent 0 25%, #000 57% 100%);
+  background:
+    radial-gradient(ellipse 38% 52% at 26% 48%, rgb(22 49 88 / .09), transparent 100%),
+    radial-gradient(ellipse 45% 58% at 78% 42%, rgb(39 27 79 / .07), transparent 100%);
 }
 .iu-cosmos i {
   position: absolute;
@@ -1542,35 +1544,18 @@ main.iu-tint::before {
   aspect-ratio: 1;
   border-radius: 50%;
   background: color-mix(in oklch, var(--orb-tint) 72%, white);
-  opacity: .52;
-  box-shadow: 0 0 9px color-mix(in oklch, var(--orb-tint) 60%, transparent);
+  opacity: .36;
+  box-shadow: 0 0 8px color-mix(in oklch, var(--orb-tint) 54%, transparent);
   animation: winter-star-drift var(--star-speed, 8s) ease-in-out infinite alternate;
   animation-delay: var(--star-delay, 0s);
 }
-.iu-cosmos i:nth-child(1) { --star-x: 9%; --star-y: 22%; --star-size: 2px; --star-speed: 9s; }
-.iu-cosmos i:nth-child(2) { --star-x: 17%; --star-y: 71%; --star-size: 1px; --star-delay: -3s; }
-.iu-cosmos i:nth-child(3) { --star-x: 24%; --star-y: 13%; --star-delay: -5s; }
-.iu-cosmos i:nth-child(4) { --star-x: 31%; --star-y: 87%; --star-size: 1px; --star-delay: -2s; }
-.iu-cosmos i:nth-child(5) { --star-x: 40%; --star-y: 9%; --star-size: 3px; --star-speed: 12s; }
-.iu-cosmos i:nth-child(6) { --star-x: 48%; --star-y: 92%; --star-delay: -4s; }
-.iu-cosmos i:nth-child(7) { --star-x: 58%; --star-y: 15%; --star-size: 1px; --star-delay: -6s; }
-.iu-cosmos i:nth-child(8) { --star-x: 65%; --star-y: 82%; --star-delay: -1s; }
-.iu-cosmos i:nth-child(9) { --star-x: 74%; --star-y: 8%; --star-size: 2px; --star-speed: 11s; }
-.iu-cosmos i:nth-child(10) { --star-x: 84%; --star-y: 66%; --star-delay: -7s; }
-.iu-cosmos i:nth-child(11) { --star-x: 92%; --star-y: 28%; --star-size: 1px; --star-delay: -2s; }
-.iu-cosmos i:nth-child(12) { --star-x: 6%; --star-y: 51%; --star-delay: -5s; }
-.iu-cosmos i:nth-child(13) { --star-x: 21%; --star-y: 39%; --star-size: 1px; --star-delay: -3s; }
-.iu-cosmos i:nth-child(14) { --star-x: 37%; --star-y: 62%; --star-delay: -6s; }
-.iu-cosmos i:nth-child(15) { --star-x: 61%; --star-y: 37%; --star-size: 1px; --star-delay: -4s; }
-.iu-cosmos i:nth-child(16) { --star-x: 78%; --star-y: 48%; --star-delay: -1s; }
-.iu-cosmos i:nth-child(17) { --star-x: 89%; --star-y: 88%; --star-size: 1px; --star-delay: -6s; }
-.iu-cosmos i:nth-child(18) { --star-x: 53%; --star-y: 4%; --star-delay: -7s; }
-@keyframes winter-star-drift { to { opacity: .16; translate: 0 -5px; } }
+@keyframes winter-star-drift {
+  0%, 100% { opacity: .18; scale: .72; translate: 0 0; }
+  48% { opacity: .68; scale: 1.22; translate: 0 -2px; }
+}
 
 /* The old decorative radar/lattice/satellite layers are intentionally removed from the body. */
 .iu-orb-stage-effects, .iu-mode-visual, .iu-orb-landing, .iu-orb-satellite, .iu-orb-beam { display: none !important; }
-main[data-mode="thinking"] .iu-cosmos { opacity: .82; }
-main[data-mode="speaking"] .iu-cosmos i { animation-duration: 2.2s; }
 
 .winter-intro {
   z-index: 5;
