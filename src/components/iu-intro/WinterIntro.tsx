@@ -240,16 +240,11 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
               })}
             </div>
             {notice && <p className="winter-intro-notice" role="status">{notice}</p>}
-            {index === INTRO_SCENES.length - 1 && finished && (
-              <button
-                className="winter-intro-primary winter-intro-enter"
-                type="button"
-                onClick={enter}
-              >
-                Empezamos <ArrowRight size={17} />
-              </button>
-            )}
           </div>
+          <button className="winter-intro-skip" type="button" onClick={enter}>
+            {finished ? "Empezamos" : "Saltar presentación"}
+            <ArrowRight size={17} />
+          </button>
         </>
       )}
     </section>

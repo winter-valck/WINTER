@@ -1268,3 +1268,37 @@ main[data-introduction="on"][data-mode="speaking"] .iu-orb-beam { opacity: .95; 
   .iu-orb-aura, .iu-orb-beam, .iu-orb-landing, .iu-orb-landing b, .iu-orb-satellite { animation: none !important; }
   .iu-orb-stage-effects { transition: none; }
 }
+
+.winter-intro-skip {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 22px;
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 48%, transparent);
+  border-radius: 999px;
+  color: color-mix(in oklch, var(--foreground) 92%, white);
+  background: linear-gradient(110deg, color-mix(in oklch, var(--orb-tint) 18%, var(--background)), color-mix(in oklch, oklch(0.72 0.14 285) 18%, var(--background)));
+  box-shadow: 0 12px 42px color-mix(in oklch, var(--orb-tint) 14%, transparent), inset 0 1px 0 color-mix(in oklch, white 13%, transparent);
+  backdrop-filter: blur(18px);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .035em;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.winter-intro-skip:hover {
+  transform: translate(-50%, -2px);
+  border-color: color-mix(in oklch, var(--orb-tint) 72%, white);
+  box-shadow: 0 14px 48px color-mix(in oklch, var(--orb-tint) 24%, transparent), inset 0 1px 0 color-mix(in oklch, white 18%, transparent);
+}
+.winter-intro-skip:focus-visible { outline: 2px solid color-mix(in oklch, var(--orb-tint) 80%, white); outline-offset: 4px; }
+@media (max-width: 600px) {
+  .winter-intro-skip { bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px)); min-height: 46px; padding-inline: 20px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .winter-intro-skip { transition: none; } }
