@@ -204,19 +204,24 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
         </span>)}
       </div>}
       {!started ? (
-        <div className="winter-intro-welcome">
-          <span className="winter-intro-eyebrow">QUIÉN SOY · QUÉ PODEMOS HACER</span>
-          <h2>
-            Conoce a <em>Winter.</em>
-          </h2>
-          <p>Una voz cálida. Una conversación fluida. Respuestas con lógica.</p>
-          <button className="winter-intro-primary" type="button" onClick={begin} disabled={!ready}>
-            <Play size={16} /> Comenzar
+        <>
+          <div className="winter-intro-welcome">
+            <span className="winter-intro-eyebrow">QUIÉN SOY · QUÉ PODEMOS HACER</span>
+            <h2>
+              Hola, soy <em>Winter.</em>
+            </h2>
+            <p>Una voz cálida. Una conversación fluida. Respuestas con lógica.</p>
+            <button className="winter-intro-primary" type="button" onClick={begin} disabled={!ready}>
+              <Play size={16} /> Comenzar
+            </button>
+            <span className="winter-intro-footnote">
+              {ready ? "Narración continua · puedes pausarla cuando quieras" : "Preparando la voz…"}
+            </span>
+          </div>
+          <button className="winter-intro-skip" type="button" onClick={enter}>
+            Saltar presentación <ArrowRight size={17} />
           </button>
-          <span className="winter-intro-footnote">
-            {ready ? "Narración continua · puedes pausarla cuando quieras" : "Preparando la voz…"}
-          </span>
-        </div>
+        </>
       ) : (
         <>
           <div key={index} className="winter-intro-scene" aria-live="polite">
