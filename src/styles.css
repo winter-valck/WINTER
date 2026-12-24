@@ -1062,3 +1062,108 @@
   .winter-intro-scene { animation: none; }
   .winter-intro-enter { transition: none; }
 }
+
+/* Restore the open two-column composition and keep the spoken copy in sync. */
+.winter-intro {
+  background:
+    radial-gradient(ellipse 46% 70% at 25% 50%, color-mix(in oklch, var(--orb-tint) 11%, transparent), transparent 76%),
+    radial-gradient(ellipse 38% 52% at 82% 48%, color-mix(in oklch, oklch(0.72 0.14 285) 7%, transparent), transparent 80%),
+    linear-gradient(110deg, transparent 0%, color-mix(in oklch, var(--background) 18%, transparent) 45%, color-mix(in oklch, var(--background) 82%, transparent) 100%);
+}
+.winter-intro-scene {
+  padding: clamp(12px, 1.8vw, 24px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.winter-intro-scene-meta .winter-intro-eyebrow {
+  color: color-mix(in oklch, var(--orb-tint) 88%, white);
+  letter-spacing: .2em;
+}
+.winter-intro-scene-meta .winter-intro-eyebrow::before {
+  width: 22px;
+  background: color-mix(in oklch, var(--orb-tint) 72%, transparent);
+}
+.winter-intro-scene h2 {
+  font-family: var(--font-display), "Avenir Next", "Segoe UI", sans-serif;
+  font-size: clamp(42px, 4.6vw, 68px);
+  font-weight: 420;
+  letter-spacing: -.06em;
+  line-height: 1.05;
+}
+.winter-intro-scene h2 em {
+  background: linear-gradient(115deg, color-mix(in oklch, var(--orb-tint) 86%, white), oklch(0.78 0.12 285));
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.winter-intro-scene .winter-intro-subtitle {
+  color: color-mix(in oklch, var(--orb-tint) 73%, var(--foreground));
+  font-size: clamp(15px, 1.35vw, 19px);
+  line-height: 1.58;
+}
+.winter-intro-scene .winter-intro-narration {
+  color: color-mix(in oklch, var(--foreground) 77%, var(--hint));
+  font-size: clamp(13px, 1.08vw, 15px);
+  line-height: 1.78;
+}
+.winter-intro-spoken { color: color-mix(in oklch, var(--foreground) 92%, white); }
+.winter-intro-current-word {
+  color: oklch(0.88 0.09 205);
+  text-shadow: 0 0 18px color-mix(in oklch, var(--orb-tint) 38%, transparent);
+  transition: color 120ms ease, text-shadow 120ms ease;
+}
+.winter-intro-track i {
+  background: linear-gradient(90deg, var(--orb-tint), oklch(0.75 0.13 285));
+  box-shadow: 0 0 12px color-mix(in oklch, var(--orb-tint) 45%, transparent);
+}
+.winter-intro-enter {
+  color: var(--foreground);
+  background: linear-gradient(110deg, color-mix(in oklch, var(--orb-tint) 20%, var(--background)), color-mix(in oklch, oklch(0.72 0.14 285) 18%, var(--background)));
+  border-color: color-mix(in oklch, var(--orb-tint) 42%, transparent);
+  box-shadow: 0 12px 38px color-mix(in oklch, var(--orb-tint) 12%, transparent), inset 0 1px 0 color-mix(in oklch, white 10%, transparent);
+}
+@media (min-width: 960px) and (min-height: 520px) {
+  [data-introduction="on"] .winter-orb-stage { transform: translateX(-25%) scale(.84) !important; }
+  .winter-intro-scene {
+    top: 50%;
+    left: 53%;
+    width: min(45%, 760px);
+    max-height: calc(100dvh - 190px);
+    overflow-y: auto;
+    transform: translateY(-50%);
+    text-align: left;
+  }
+  .winter-intro-scene-meta { justify-content: flex-start; }
+}
+@media (max-width: 959px) {
+  .winter-intro {
+    background:
+      radial-gradient(ellipse 100% 45% at 50% 16%, color-mix(in oklch, var(--orb-tint) 12%, transparent), transparent 76%),
+      linear-gradient(180deg, color-mix(in oklch, var(--background) 14%, transparent), color-mix(in oklch, var(--background) 68%, transparent) 46%, var(--background) 82%);
+  }
+  .winter-intro-scene {
+    top: 47%;
+    left: 50%;
+    width: min(720px, calc(100% - 36px));
+    max-height: calc(51dvh - 92px);
+    overflow-y: auto;
+    transform: translate(-50%, -50%);
+    text-align: left;
+  }
+  .winter-intro-scene-meta { justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+  .winter-intro-scene {
+    top: 45%;
+    width: calc(100% - 34px);
+    max-height: calc(53dvh - 82px);
+    padding: 12px 4px;
+  }
+  .winter-intro-scene h2 { font-size: clamp(38px, 10.5vw, 54px); }
+  .winter-intro-scene .winter-intro-narration { font-size: 13px; line-height: 1.68; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-intro-current-word { transition: none; }
+}

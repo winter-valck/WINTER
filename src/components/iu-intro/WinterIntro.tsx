@@ -24,6 +24,7 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
   const [muted, setMuted] = useState(false);
   const [finished, setFinished] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [spokenChar, setSpokenChar] = useState(0);
   const [notice, setNotice] = useState("");
   const [ready, setReady] = useState(false);
   const [voiceUnavailable, setVoiceUnavailable] = useState(false);
@@ -80,10 +81,15 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
     fallbackVoice.current = utterance;
     utterance.onstart = () => { setNotice(""); onMode("speaking"); };
     utterance.onboundary = (event) => {
-      if (run === fallbackRun.current) setProgress(Math.min(1, event.charIndex / Math.max(1, utterance.text.length)));
+      if (run === fallbackRun.current) {
+        const current = Math.max(0, event.charIndex);
+        setSpokenChar(current);
+        setProgress(Math.min(1, current / Math.max(1, utterance.text.length)));
+      }
     };
     utterance.onend = () => {
       if (run !== fallbackRun.current) return;
+      setSpokenChar(utterance.text.length);
       if (position === INTRO_SCENES.length - 1) { setFinished(true); setProgress(1); onMode("idle"); }
       else { setIndex(position + 1); setProgress(0); speakFallback(position + 1, run); }
     };
@@ -102,6 +108,7 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
     setFinished(false);
     setIndex(0);
     setProgress(0);
+    setSpokenChar(0);
     setStarted(true);
     const element = audio.current!;
     element.currentTime = 0;
@@ -219,7 +226,18 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
             <h2>Hola, soy <em>Winter.</em></h2>
             <p className="winter-intro-subtitle">{scene.subtitle}</p>
             <div className="winter-intro-narration">
-              {scene.narration.split("\n\n").map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              {scene.narration.split("\n\n").map((paragraph, paragraphIndex, paragraphs) => {
+                const start = paragraphs.slice(0, paragraphIndex).reduce((total, item) => total + item.length + 2, 0);
+                const local = Math.max(0, Math.min(paragraph.length, spokenChar - start));
+                const wordEnd = local < paragraph.length
+                  ? (paragraph.indexOf(" ", local) === -1 ? paragraph.length : paragraph.indexOf(" ", local))
+                  : local;
+                return <p key={paragraph}>
+                  <span className="winter-intro-spoken">{paragraph.slice(0, local)}</span>
+                  <span className="winter-intro-current-word">{paragraph.slice(local, wordEnd)}</span>
+                  {paragraph.slice(wordEnd)}
+                </p>;
+              })}
             </div>
             {notice && <p className="winter-intro-notice" role="status">{notice}</p>}
             {index === INTRO_SCENES.length - 1 && finished && (

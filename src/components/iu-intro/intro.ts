@@ -9,7 +9,7 @@ export type IntroScene = {
 };
 
 export const INTRO_SCENES: IntroScene[] = [{
-  label: "HOLA, SOY WINTER",
+  label: "PRESENTACIÓN · A TU RITMO",
   title: "Hola, soy Winter.",
   subtitle: "Una compañera de luz para escucharte, acompañarte y ayudarte a encontrar claridad.",
   narration:
