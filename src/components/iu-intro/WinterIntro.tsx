@@ -1,45 +1,15 @@
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  Camera,
-  Command,
-  FileUp,
-  Hand,
-  Image,
-  MessageCircle,
-  MonitorUp,
   Pause,
-  Phone,
   Play,
-  QrCode,
-  ShieldCheck,
   Volume2,
   VolumeX,
-  type LucideIcon,
 } from "lucide-react";
 import type { OrbMode } from "../iu-orb/orb-scene";
-import {
-  INTRO_COOKIE,
-  INTRO_SCENES,
-  type IntroDetail,
-} from "./intro";
+import { INTRO_SCENES } from "./intro";
 
 import { INTRO_AUDIO_URL, INTRO_CUES, sceneAtTime } from "./narration";
-
-const DETAIL_ICONS: Record<IntroDetail["icon"], LucideIcon> = {
-  message: MessageCircle,
-  voice: Volume2,
-  phone: Phone,
-  camera: Camera,
-  live: Image,
-  screen: MonitorUp,
-  command: Command,
-  attachment: FileUp,
-  qr: QrCode,
-  shield: ShieldCheck,
-  touch: Hand,
-  chat: MessageCircle,
-};
 
 type Props = {
   onFinish: () => void;
@@ -63,15 +33,9 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
   const mutedRef = useRef(false);
   const fallbackVoice = useRef<SpeechSynthesisUtterance | null>(null);
   const fallbackRun = useRef(0);
-  const touchStart = useRef<number | null>(null);
   const scene = INTRO_SCENES[index]!;
 
-  const remember = () => {
-    const secure = location.protocol === "https:" ? "; Secure; SameSite=None; Partitioned" : "; SameSite=Lax";
-    document.cookie = `${INTRO_COOKIE}=1; Path=/; Max-Age=34560000${secure}`;
-  };
   const enter = () => {
-    remember();
     fallbackRun.current++;
     audio.current?.pause();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -132,7 +96,6 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
   };
 
   const begin = () => {
-    remember();
     pausedRef.current = false;
     setPaused(false);
     setFinished(false);
@@ -153,7 +116,10 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
       }
       void graph.current.ctx.resume();
     } catch { /* Playback stays available without orb analysis. */ }
-    void element.play().catch(() => setNotice("Pulsa Continuar para activar la voz."));
+    void element.play().catch(() => {
+      setNotice("La narración no pudo activarse. Puedes comenzar cuando quieras.");
+      setFinished(true);
+    });
   };
 
   useEffect(() => {
@@ -201,35 +167,10 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
       if ("speechSynthesis" in window) window.speechSynthesis.resume();
     }
   };
-  const navigate = (next: number) => {
-    if (next < 0 || next >= INTRO_SCENES.length) return;
-    setNotice("");
-    pausedRef.current = false;
-    setPaused(false);
-    setFinished(false);
-    setProgress(0);
-    setIndex(next);
-    if (voiceUnavailable) speakFallback(next);
-    else if (audio.current) {
-      audio.current.currentTime = INTRO_CUES[next]!;
-      void audio.current.play().catch(() => setNotice("Pulsa Continuar para activar la voz."));
-    }
-  };
-  const swipeEnd = (event: TouchEvent<HTMLElement>) => {
-    if (touchStart.current === null || (event.target as HTMLElement).closest("button")) return;
-    const distance = event.changedTouches[0]!.clientX - touchStart.current;
-    touchStart.current = null;
-    if (Math.abs(distance) >= 55) navigate(index + (distance < 0 ? 1 : -1));
-  };
-
   return (
     <section
       className={`winter-intro ${started ? "is-started" : ""}`}
       aria-label="Presentación de Winter"
-      onTouchStart={(event) => {
-        touchStart.current = event.touches[0]!.clientX;
-      }}
-      onTouchEnd={swipeEnd}
     >
       <header className="winter-intro-header">
         <span className="winter-intro-signature">
@@ -244,7 +185,6 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
               {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
             </button>
           </>}
-          <button type="button" onClick={enter}>Saltar presentación</button>
         </div>
       </header>
       {started && <div className="winter-intro-track" aria-label={`Escena ${index + 1} de ${INTRO_SCENES.length}`}>
@@ -271,39 +211,11 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
           <div key={index} className="winter-intro-scene" aria-live="polite">
             <div className="winter-intro-scene-meta">
               <span className="winter-intro-eyebrow">{scene.label}</span>
-              <span className="winter-intro-count">
-                {String(index + 1).padStart(2, "0")} /{" "}
-                {String(INTRO_SCENES.length).padStart(2, "0")}
-              </span>
             </div>
             <h2>{scene.title}</h2>
             <p className="winter-intro-subtitle">{scene.subtitle}</p>
-            {scene.example && (
-              <p className="winter-intro-example">
-                <span>PRUEBA CON</span>«{scene.example}»
-              </p>
-            )}
-            {scene.details && (
-              <div className="winter-intro-details">
-                {scene.details.map((detail) => {
-                  const Icon = DETAIL_ICONS[detail.icon];
-                  return (
-                    <div key={detail.title}>
-                      <Icon aria-hidden="true" />
-                      <strong>{detail.title}</strong>
-                      <span>{detail.description}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            <p className="sr-only">{scene.narration}</p>
+            <p className="winter-intro-narration">{scene.narration}</p>
             {notice && <p className="winter-intro-notice" role="status">{notice}</p>}
-            {notice && index < INTRO_SCENES.length - 1 && (
-              <button className="winter-intro-primary" type="button" onClick={() => navigate(index + 1)}>
-                Continuar <ArrowRight size={17} />
-              </button>
-            )}
             {index === INTRO_SCENES.length - 1 && finished && (
               <button
                 className="winter-intro-primary winter-intro-enter"

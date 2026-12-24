@@ -52,6 +52,14 @@
   max-width: 680px; margin-inline: auto; color: var(--hint);
   font-size: clamp(13px, 1.45vw, 16px); line-height: 1.7; text-wrap: balance;
 }
+.winter-intro-narration {
+  max-width: 730px;
+  margin: 16px auto 0;
+  color: color-mix(in oklch, var(--foreground) 83%, var(--hint));
+  font-size: clamp(13px, 1.16vw, 16px);
+  line-height: 1.85;
+  text-wrap: pretty;
+}
 .winter-intro-primary {
   display: inline-flex; justify-content: center; align-items: center; gap: 12px; margin-top: 25px; padding: 15px 24px;
   background: color-mix(in oklch, var(--orb-tint) 11%, var(--background));
@@ -97,6 +105,7 @@
   .winter-intro-count::before { width: 14px; margin-right: 9px; }
   .winter-intro h2 { margin: 13px 0 11px; font-size: clamp(29px, 8vw, 41px); }
   .winter-intro-subtitle, .winter-intro-welcome p { font-size: 12px; line-height: 1.6; }
+  .winter-intro-narration { margin-top: 12px; font-size: clamp(12px, 3.2vw, 14px); line-height: 1.7; }
   .winter-intro-details { margin-top: 21px; }
   .winter-intro-details > div { padding: 16px 9px 17px; }
   .winter-intro-details svg { width: 16px; height: 16px; margin-bottom: 9px; }
@@ -643,6 +652,7 @@
     margin-inline: 0;
     font-size: clamp(15px, 1.25vw, 20px);
   }
+  .winter-intro-narration { margin-inline: 0; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.8; }
   .winter-intro-example { margin-inline: 0; text-wrap: pretty; }
   .winter-intro-details { margin-inline: 0; }
   .winter-intro-details > div { padding: 16px 12px; }

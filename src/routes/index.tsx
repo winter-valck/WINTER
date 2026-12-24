@@ -4,7 +4,6 @@ import { IuOrb } from "@/components/iu-orb/IuOrb";
 import { IuChat } from "@/components/iu-chat/IuChat";
 import type { OrbMode } from "@/components/iu-orb/orb-scene";
 import { WinterIntro } from "@/components/iu-intro/WinterIntro";
-import { hasSeenIntroduction } from "@/components/iu-intro/intro";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,7 +27,7 @@ function Index() {
   const [chatH, setChatH] = useState(235);
   const [vh, setVh] = useState(800);
   const [inCall, setInCall] = useState(false);
-  const [introduction, setIntroduction] = useState<boolean | null>(null);
+  const [introduction, setIntroduction] = useState<boolean | null>(true);
   const levelRef = useRef<number | null>(null);
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -47,7 +46,6 @@ function Index() {
   };
 
   useEffect(() => {
-    setIntroduction(!hasSeenIntroduction(document.cookie));
     const on = () => setVh(window.innerHeight);
     on();
     window.addEventListener("resize", on);
