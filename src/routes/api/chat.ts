@@ -70,9 +70,12 @@ export const Route = createFileRoute("/api/chat")({
           "\nContexto del dispositivo: " + deviceNow + ". Zona horaria: " + timeZone, request.signal);
         return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
       } catch {
-        const message = process.env['OPENAI_API_KEY']
+        const hasConfiguredProvider = process.env["LLM_API_BASE_URL"]
+          ? !!(process.env["LLM_API_KEY"] && process.env["LLM_MODEL"])
+          : !!process.env["OPENAI_API_KEY"];
+        const message = hasConfiguredProvider
           ? "No pude conectar con el modelo de IA. Inténtalo de nuevo."
-          : "Configura OPENAI_API_KEY en el servidor para usar el chat de IA.";
+          : "Configura la clave y el modelo de un proveedor de IA en el servidor para usar el chat.";
         return new Response("\u0000" + message, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       }
     },
