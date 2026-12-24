@@ -1510,10 +1510,7 @@ main[data-mode="speaking"] .iu-mode-speaking { opacity: .92; }
 /* Winter's new full-screen visual language: a single living particle body in a deep sky. */
 main.iu-tint {
   isolation: isolate;
-  background:
-    radial-gradient(ellipse 56% 52% at 50% 48%, color-mix(in oklch, var(--orb-tint) 7%, transparent), transparent 72%),
-    radial-gradient(ellipse 48% 55% at 76% 32%, color-mix(in oklch, var(--orb-accent) 6%, transparent), transparent 78%),
-    #03070d;
+  background: #020306;
 }
 main.iu-tint::before {
   content: "";
@@ -1532,9 +1529,7 @@ main.iu-tint::before {
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 38% 52% at 26% 48%, rgb(22 49 88 / .09), transparent 100%),
-    radial-gradient(ellipse 45% 58% at 78% 42%, rgb(39 27 79 / .07), transparent 100%);
+  background: linear-gradient(180deg, rgb(0 0 0 / .12), transparent 46%, rgb(0 0 0 / .2));
 }
 .iu-cosmos i {
   position: absolute;
@@ -1705,4 +1700,11 @@ main.iu-tint::before {
 @media (prefers-reduced-motion: reduce) {
   .iu-cosmos i { animation: none; }
   .winter-intro * { scroll-behavior: auto !important; }
+}
+
+/* Keep the whole app and its chat surface on the same deep black canvas. */
+main.iu-tint { background-color: #020306; }
+.iu-chat-shell {
+  background: linear-gradient(180deg, rgb(2 4 8 / .93), rgb(1 2 5 / .98));
+  backdrop-filter: blur(16px) saturate(130%);
 }

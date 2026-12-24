@@ -3,7 +3,7 @@ import type { OrbMode, OrbScene } from "./orb-scene";
 
 type Props = { mode: OrbMode; levelRef?: { current: number | null } };
 
-const COSMIC_STARS = Array.from({ length: 96 }, (_, index) => {
+const COSMIC_STARS = Array.from({ length: 128 }, (_, index) => {
   const x = ((index * 73 + 29) % 997) / 10;
   const y = ((index * 139 + 53) % 991) / 10;
   const size = index % 29 === 0 ? 3 : index % 5 === 0 ? 2 : 1;
