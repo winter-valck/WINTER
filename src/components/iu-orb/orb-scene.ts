@@ -145,22 +145,21 @@ void main(){
   float ring=sin(ang*(5.0+uFlare*2.5*sin(uClock*0.23))+uRingT+wob);
   disp+=uRipple*(0.05+uLevel*0.07)*ring;
   // The voice state blooms into a bright, almost closed particle halo, like a living torus.
-  float equator=exp(-pow((ang-1.5708)/(0.34+uLevel*0.13),2.0));
-  disp+=uFlare*equator*(0.07+uLevel*0.12)-uFlare*(1.0-equator)*0.035;
+  float equator=exp(-pow((ang-1.5708)/(0.24+uLevel*0.18),2.0));
+  disp+=uFlare*equator*(0.13+uLevel*0.17)-uFlare*(1.0-equator)*0.045;
   // Sculpt an elegant, living silhouette: broad petals drift slowly and sharpen with voice.
   float petals=sin(ang*3.0+uClock*0.17+uLayer*1.8);
   float contour=sin(ang*5.0-uClock*0.11+uLayer*2.4);
-  float sculpt=(0.018+e*0.028+uFlare*0.026+uLevel*0.045)*(petals+contour*0.28);
+  float sculpt=(0.012+e*0.022+uFlare*0.012+uLevel*0.026)*(petals+contour*0.28);
   disp+=sculpt;
   vRing=ring*0.5+0.5;
   // The surface thins into ribbons that follow the contour lines of a slow field.
   float field=snoise(dir*1.05+vec3(0.0,t*0.05,0.0)+uLayer*1.9+7.0);
   float organicBand=1.0-smoothstep(0.11,0.26,abs(fract(field*2.2+uLayer*0.33)-0.5));
-  // Thinking mode reveals a fine radial web over the underlying particle shell.
-  float spoke=1.0-smoothstep(0.06,0.17,abs(sin(ang*13.0+uLayer*0.8+uClock*0.035)));
-  float webArc=1.0-smoothstep(0.08,0.2,abs(sin(field*13.0+ang*2.0+uLayer*1.4)));
-  float web=max(spoke*0.82,webArc*0.76);
-  float band=mix(organicBand,max(organicBand*0.28,web),step(0.5,uBand));
+  // Thought mode shifts the shell into slow flowing light bands, never a wire lattice.
+  float thoughtWave=0.5+0.5*sin(field*8.0-uClock*0.42+uLayer*0.7);
+  float thoughtBand=mix(0.24,0.92,pow(thoughtWave,2.2));
+  float band=mix(organicBand,thoughtBand,uBand*0.52);
   vMask=mix(1.0,band,uBand);
   vMask=mix(vMask,max(vMask*0.2,equator),uFlare*0.64);
   vHue=smoothstep(-0.25,0.7,field);
@@ -718,11 +717,8 @@ export function createOrbScene(mount: HTMLElement, onReady: () => void): OrbScen
     disposables.push(geo, mat);
   }
 
-  const orbitSpecs = [
-    { radius: 0.82, phase: 0.06, turn: 0.26, tilt: 0.22, count: lowPower ? 420 : 1100 },
-    { radius: 1.04, phase: 0.37, turn: -0.18, tilt: -0.38, count: lowPower ? 500 : 1400 },
-    { radius: 1.24, phase: 0.71, turn: 0.12, tilt: 0.52, count: lowPower ? 560 : 1600 },
-  ];
+  // One spherical body like the video reference, without detached planetary rings.
+  const orbitSpecs: { radius: number; phase: number; turn: number; tilt: number; count: number }[] = [];
   const particleOrbits: { points: THREE.Points; turn: number; tilt: number }[] = [];
   for (const ring of orbitSpecs) {
     const geo = orbitGeometry(ring.count, ring.radius, ring.phase);

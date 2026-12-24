@@ -1506,3 +1506,218 @@ main[data-mode="speaking"] .iu-mode-speaking { opacity: .92; }
 @media (prefers-reduced-motion: reduce) {
   .iu-mode-visual, .iu-mode-visual::before, .iu-mode-visual::after { animation: none !important; }
 }
+
+/* Winter's new full-screen visual language: a single living particle body in a deep sky. */
+main.iu-tint {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 48%, color-mix(in oklch, var(--orb-tint) 7%, transparent), transparent 72%),
+    radial-gradient(ellipse 48% 55% at 76% 32%, color-mix(in oklch, var(--orb-accent) 6%, transparent), transparent 78%),
+    #03070d;
+}
+main.iu-tint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 34%, rgb(1 4 10 / .5) 100%);
+}
+.winter-orb-stage { z-index: 0; transform-origin: 50% 50%; will-change: transform; }
+.winter-orb-stage > div { background: transparent !important; }
+.winter-orb-stage canvas { background: transparent; }
+.iu-cosmos {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse at center, transparent 0 25%, #000 57% 100%);
+}
+.iu-cosmos i {
+  position: absolute;
+  left: var(--star-x);
+  top: var(--star-y);
+  width: var(--star-size, 2px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--orb-tint) 72%, white);
+  opacity: .52;
+  box-shadow: 0 0 9px color-mix(in oklch, var(--orb-tint) 60%, transparent);
+  animation: winter-star-drift var(--star-speed, 8s) ease-in-out infinite alternate;
+  animation-delay: var(--star-delay, 0s);
+}
+.iu-cosmos i:nth-child(1) { --star-x: 9%; --star-y: 22%; --star-size: 2px; --star-speed: 9s; }
+.iu-cosmos i:nth-child(2) { --star-x: 17%; --star-y: 71%; --star-size: 1px; --star-delay: -3s; }
+.iu-cosmos i:nth-child(3) { --star-x: 24%; --star-y: 13%; --star-delay: -5s; }
+.iu-cosmos i:nth-child(4) { --star-x: 31%; --star-y: 87%; --star-size: 1px; --star-delay: -2s; }
+.iu-cosmos i:nth-child(5) { --star-x: 40%; --star-y: 9%; --star-size: 3px; --star-speed: 12s; }
+.iu-cosmos i:nth-child(6) { --star-x: 48%; --star-y: 92%; --star-delay: -4s; }
+.iu-cosmos i:nth-child(7) { --star-x: 58%; --star-y: 15%; --star-size: 1px; --star-delay: -6s; }
+.iu-cosmos i:nth-child(8) { --star-x: 65%; --star-y: 82%; --star-delay: -1s; }
+.iu-cosmos i:nth-child(9) { --star-x: 74%; --star-y: 8%; --star-size: 2px; --star-speed: 11s; }
+.iu-cosmos i:nth-child(10) { --star-x: 84%; --star-y: 66%; --star-delay: -7s; }
+.iu-cosmos i:nth-child(11) { --star-x: 92%; --star-y: 28%; --star-size: 1px; --star-delay: -2s; }
+.iu-cosmos i:nth-child(12) { --star-x: 6%; --star-y: 51%; --star-delay: -5s; }
+.iu-cosmos i:nth-child(13) { --star-x: 21%; --star-y: 39%; --star-size: 1px; --star-delay: -3s; }
+.iu-cosmos i:nth-child(14) { --star-x: 37%; --star-y: 62%; --star-delay: -6s; }
+.iu-cosmos i:nth-child(15) { --star-x: 61%; --star-y: 37%; --star-size: 1px; --star-delay: -4s; }
+.iu-cosmos i:nth-child(16) { --star-x: 78%; --star-y: 48%; --star-delay: -1s; }
+.iu-cosmos i:nth-child(17) { --star-x: 89%; --star-y: 88%; --star-size: 1px; --star-delay: -6s; }
+.iu-cosmos i:nth-child(18) { --star-x: 53%; --star-y: 4%; --star-delay: -7s; }
+@keyframes winter-star-drift { to { opacity: .16; translate: 0 -5px; } }
+
+/* The old decorative radar/lattice/satellite layers are intentionally removed from the body. */
+.iu-orb-stage-effects, .iu-mode-visual, .iu-orb-landing, .iu-orb-satellite, .iu-orb-beam { display: none !important; }
+main[data-mode="thinking"] .iu-cosmos { opacity: .82; }
+main[data-mode="speaking"] .iu-cosmos i { animation-duration: 2.2s; }
+
+.winter-intro {
+  z-index: 5;
+  overflow: hidden;
+  color: #e8f5ff;
+  background:
+    linear-gradient(90deg, transparent 0 43%, rgb(3 7 13 / .3) 51%, rgb(3 7 13 / .86) 63%, rgb(3 7 13 / .96) 100%),
+    radial-gradient(ellipse 64% 70% at 18% 47%, transparent 20%, rgb(3 7 13 / .08) 64%, rgb(3 7 13 / .45) 100%);
+}
+.winter-intro::before, .winter-intro::after { pointer-events: none; }
+.winter-intro-header {
+  top: max(24px, env(safe-area-inset-top));
+  left: 5.2%;
+  width: 89.6%;
+  transform: none;
+  padding: 17px 20px;
+  border: 1px solid rgb(161 203 233 / .14);
+  border-radius: 18px;
+  background: linear-gradient(110deg, rgb(11 21 34 / .68), rgb(15 18 38 / .42));
+  box-shadow: inset 0 1px rgb(255 255 255 / .06), 0 16px 50px rgb(0 0 0 / .18);
+  backdrop-filter: blur(16px);
+}
+.winter-intro-signature { color: #edf8ff; font-size: 11px; letter-spacing: .24em; }
+.winter-intro-signature span { color: rgb(196 218 238 / .58); }
+.winter-intro-header-actions { display: flex; gap: 8px; }
+.winter-intro-header-actions button[aria-label] {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(193 222 247 / .18);
+  border-radius: 50%;
+  color: #cfdef3;
+  background: rgb(8 15 26 / .72);
+}
+.winter-intro-header-actions button[aria-pressed="true"] { color: #fff; border-color: color-mix(in oklch, var(--orb-tint) 65%, transparent); }
+.winter-intro-track { position: absolute; top: 91px; left: 5.2%; right: 5.2%; }
+.winter-intro-track span { height: 2px; background: rgb(199 224 245 / .13); }
+.winter-intro-track i { background: linear-gradient(90deg, var(--orb-tint), var(--orb-accent)); box-shadow: 0 0 12px var(--orb-tint); }
+.winter-intro-welcome, .winter-intro-scene {
+  left: 59%;
+  top: 50%;
+  width: min(37%, 660px);
+  max-height: calc(100dvh - 170px);
+  overflow: auto;
+  transform: translateY(-50%);
+  text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--orb-tint) 30%, transparent) transparent;
+}
+.winter-intro-welcome { padding: 0 8px; }
+.winter-intro-eyebrow { color: color-mix(in oklch, var(--orb-tint) 80%, white); letter-spacing: .2em; }
+.winter-intro h2 {
+  margin: 20px 0 12px;
+  color: #f0f6ff;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(48px, 5.6vw, 84px);
+  font-weight: 500;
+  line-height: .99;
+  letter-spacing: -.045em;
+}
+.winter-intro h2 em {
+  font-style: normal;
+  background: linear-gradient(105deg, #9cefff 5%, #c7baff 58%, #f2a9e8 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.winter-intro-welcome > p, .winter-intro-scene .winter-intro-subtitle {
+  max-width: 520px;
+  margin: 0;
+  color: rgb(198 221 242 / .78);
+  font-size: clamp(15px, 1.4vw, 20px);
+  line-height: 1.65;
+}
+.winter-intro-primary {
+  min-height: 54px;
+  margin-top: 27px;
+  padding-inline: 24px;
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 60%, white);
+  border-radius: 999px;
+  color: #f3fcff;
+  background: linear-gradient(105deg, color-mix(in oklch, var(--orb-tint) 24%, #071322), color-mix(in oklch, var(--orb-accent) 26%, #0a0d20));
+  box-shadow: 0 0 30px color-mix(in oklch, var(--orb-tint) 20%, transparent), inset 0 1px rgb(255 255 255 / .22);
+}
+.winter-intro-primary:disabled { opacity: .5; }
+.winter-intro-footnote { color: rgb(190 211 231 / .52); }
+.winter-intro-scene {
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.winter-intro-scene-meta { justify-content: flex-start; }
+.winter-intro-scene h2 { font-size: clamp(40px, 4.5vw, 68px); }
+.winter-intro-scene .winter-intro-narration {
+  max-width: 580px;
+  margin: 18px 0 0;
+  color: rgb(224 236 248 / .84);
+  font-size: clamp(14px, 1.08vw, 16px);
+  line-height: 1.8;
+}
+.winter-intro-spoken { color: #f6fbff; }
+.winter-intro-current-word { color: var(--orb-tint); text-shadow: 0 0 18px color-mix(in oklch, var(--orb-tint) 56%, transparent); }
+.winter-intro-skip {
+  position: absolute;
+  right: 5.2%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  border: 1px solid rgb(192 218 242 / .2);
+  border-radius: 999px;
+  color: rgb(213 231 248 / .8);
+  background: rgb(6 13 23 / .46);
+  box-shadow: none;
+  backdrop-filter: blur(12px);
+}
+.winter-intro-skip:hover { color: white; border-color: color-mix(in oklch, var(--orb-tint) 50%, transparent); }
+
+@media (min-width: 960px) and (min-height: 520px) {
+  [data-introduction="on"] .winter-orb-stage { transform: translateX(-27%) scale(.9) !important; }
+}
+@media (max-width: 959px) {
+  [data-introduction="on"] .winter-orb-stage { transform: translateY(-24%) scale(.72) !important; }
+  .winter-intro {
+    background: linear-gradient(180deg, rgb(3 7 13 / .02) 0 28%, rgb(3 7 13 / .48) 43%, rgb(3 7 13 / .94) 69%, #03070d 100%);
+  }
+  .winter-intro-header { top: max(14px, env(safe-area-inset-top)); left: 16px; width: calc(100% - 32px); padding: 12px 14px; }
+  .winter-intro-track { top: 74px; left: 16px; right: 16px; }
+  .winter-intro-welcome, .winter-intro-scene {
+    top: 58%; left: 50%; width: min(620px, calc(100% - 40px));
+    max-height: calc(100dvh - 205px); padding: 0 8px;
+    transform: translate(-50%, -50%); text-align: center;
+  }
+  .winter-intro-scene { top: 55%; }
+  .winter-intro-scene-meta { justify-content: center; }
+  .winter-intro h2 { margin-top: 14px; font-size: clamp(43px, 10vw, 66px); }
+  .winter-intro-welcome > p, .winter-intro-scene .winter-intro-subtitle { margin-inline: auto; font-size: 15px; }
+  .winter-intro-scene .winter-intro-narration { margin-top: 14px; font-size: 13px; line-height: 1.66; }
+  .winter-intro-skip { right: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(50%); }
+}
+@media (max-height: 700px) {
+  .winter-intro-welcome, .winter-intro-scene { max-height: calc(100dvh - 150px); }
+  .winter-intro h2 { font-size: clamp(38px, 5.1vw, 66px); }
+  .winter-intro-scene .winter-intro-narration { line-height: 1.56; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iu-cosmos i { animation: none; }
+  .winter-intro * { scroll-behavior: auto !important; }
+}

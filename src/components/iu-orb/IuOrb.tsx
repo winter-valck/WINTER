@@ -51,22 +51,8 @@ export function IuOrb({ mode, levelRef }: Props) {
         data-mode={mode}
         className={`absolute inset-0 transition-opacity duration-[1600ms] ease-out ${ready ? "opacity-100" : "opacity-0"}`}
       />
-      <div className="iu-orb-stage-effects" aria-hidden="true">
-        <span className="iu-orb-aura" />
-        <span className="iu-orb-beam" />
-        <span className="iu-mode-visual iu-mode-listening" />
-        <span className="iu-mode-visual iu-mode-thinking" />
-        <span className="iu-mode-visual iu-mode-speaking" />
-        <span className="iu-orb-landing">
-          <i />
-          <b />
-          <em />
-        </span>
-        <span className="iu-orb-satellite iu-orb-satellite-one" />
-        <span className="iu-orb-satellite iu-orb-satellite-two" />
-      </div>
-      <div className="iu-orb-dust" aria-hidden="true">
-        {Array.from({ length: 12 }, (_, index) => <span key={index} className={index % 4 === 0 ? "iu-orb-star" : "iu-orb-speck"} />)}
+      <div className="iu-cosmos" aria-hidden="true">
+        {Array.from({ length: 18 }, (_, index) => <i key={index} />)}
       </div>
     </div>
   );
