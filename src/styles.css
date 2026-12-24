@@ -1708,3 +1708,27 @@ main.iu-tint { background-color: #020306; }
   background: linear-gradient(180deg, rgb(2 4 8 / .93), rgb(1 2 5 / .98));
   backdrop-filter: blur(16px) saturate(130%);
 }
+
+/* Pure black canvas, with all visible light coming from Winter and the interface. */
+main.iu-tint,
+.winter-orb-stage,
+.winter-orb-stage > div,
+.winter-orb-stage canvas {
+  background-color: #000 !important;
+}
+main.iu-tint::before { display: none; }
+.iu-cosmos { display: none; background: #000; }
+.winter-intro::after { display: none; }
+.winter-intro {
+  background: transparent !important;
+  color: #f3f8ff;
+}
+.winter-intro-welcome > p,
+.winter-intro-scene .winter-intro-subtitle { color: rgb(215 232 248 / .9); }
+.winter-intro-scene .winter-intro-narration { color: rgb(237 244 252 / .91); }
+.winter-intro-footnote { color: rgb(201 220 239 / .72); }
+.iu-chat-shell {
+  background: rgb(0 0 0 / .96);
+  border-color: rgb(190 220 245 / .16);
+  backdrop-filter: blur(18px);
+}
