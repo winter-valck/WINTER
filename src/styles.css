@@ -1179,7 +1179,7 @@ main[data-mode="idle"] .iu-orb-dust span { animation: iu-dust-breathe 9s ease-in
   opacity: 0;
   transition: opacity 1.4s ease;
 }
-main[data-mode="idle"] .iu-orb-stage-effects { opacity: 1; }
+main[data-mode] .iu-orb-stage-effects { opacity: 1; }
 .iu-orb-aura {
   position: absolute;
   top: 48%;
@@ -1246,6 +1246,70 @@ main[data-mode="idle"] .iu-orb-landing { animation: iu-orb-landing-breathe 8.2s 
 main[data-mode="idle"] .iu-orb-landing b { animation: iu-orb-inner-ring 11s ease-in-out infinite; }
 main[data-mode="idle"] .iu-orb-satellite { animation: iu-orb-satellite 24s linear infinite; }
 main[data-mode="idle"] .iu-orb-satellite-two { animation-duration: 32s; animation-direction: reverse; }
+.iu-mode-visual {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: min(48vmin, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 550ms ease;
+}
+main[data-mode="listening"] .iu-mode-listening { opacity: .9; }
+main[data-mode="thinking"] .iu-mode-thinking { opacity: .72; }
+main[data-mode="speaking"] .iu-mode-speaking { opacity: .92; }
+.iu-mode-listening {
+  background: repeating-radial-gradient(circle, transparent 0 31px, color-mix(in oklch, var(--orb-tint) 38%, transparent) 32px 33px, transparent 34px 57px);
+  mask-image: radial-gradient(circle, transparent 0 16%, #000 30% 78%, transparent 100%);
+  animation: iu-listen-radar 3.8s ease-in-out infinite;
+}
+.iu-mode-listening::before, .iu-mode-listening::after {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 36%, transparent);
+  border-radius: 50%;
+  transform: scale(.7);
+  animation: iu-listen-echo 2.8s ease-out infinite;
+}
+.iu-mode-listening::after { animation-delay: 1.4s; }
+.iu-mode-thinking {
+  background:
+    repeating-conic-gradient(from 8deg, color-mix(in oklch, var(--orb-accent) 28%, transparent) 0deg 1deg, transparent 1deg 18deg),
+    repeating-radial-gradient(circle, transparent 0 25px, color-mix(in oklch, var(--orb-tint) 24%, transparent) 26px 27px, transparent 28px 49px);
+  mask-image: radial-gradient(circle, #000 12%, transparent 77%);
+  animation: iu-thought-lattice 18s linear infinite;
+}
+.iu-mode-thinking::before {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border: 1px dashed color-mix(in oklch, var(--orb-tint) 44%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 22px color-mix(in oklch, var(--orb-tint) 16%, transparent), inset 0 0 20px color-mix(in oklch, var(--orb-accent) 12%, transparent);
+  animation: iu-thought-core 4.2s ease-in-out infinite;
+}
+.iu-mode-speaking {
+  box-shadow: 0 0 32px color-mix(in oklch, var(--orb-tint) 28%, transparent), inset 0 0 38px color-mix(in oklch, var(--orb-accent) 20%, transparent);
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 44%, transparent);
+  animation: iu-speech-wave 1.65s cubic-bezier(.15,.62,.28,1) infinite;
+}
+.iu-mode-speaking::before, .iu-mode-speaking::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 60%, transparent);
+  border-radius: 50%;
+  animation: iu-speech-wave 1.65s cubic-bezier(.15,.62,.28,1) infinite;
+}
+.iu-mode-speaking::after { animation-delay: .55s; }
+@keyframes iu-listen-radar { 0%, 100% { rotate: -4deg; scale: .91; } 50% { rotate: 4deg; scale: 1.04; } }
+@keyframes iu-listen-echo { 0% { opacity: .65; transform: scale(.72); } 100% { opacity: 0; transform: scale(1.12); } }
+@keyframes iu-thought-lattice { to { rotate: 360deg; } }
+@keyframes iu-thought-core { 0%, 100% { transform: scale(.9) rotate(-8deg); opacity: .4; } 50% { transform: scale(1.08) rotate(8deg); opacity: .9; } }
+@keyframes iu-speech-wave { 0% { scale: .72; opacity: .78; } 100% { scale: 1.24; opacity: 0; } }
 @keyframes iu-orb-aura-breathe {
   0%, 100% { opacity: .58; scale: .92; }
   50% { opacity: 1; scale: 1.08; }
@@ -1265,6 +1329,7 @@ main[data-mode="idle"] .iu-orb-satellite-two { animation-duration: 32s; animatio
 @media (prefers-reduced-motion: reduce) {
   .iu-orb-aura, .iu-orb-beam, .iu-orb-landing, .iu-orb-landing b, .iu-orb-satellite { animation: none !important; }
   .iu-orb-stage-effects { transition: none; }
+  .iu-mode-visual, .iu-mode-visual::before, .iu-mode-visual::after { animation: none !important; }
   .iu-orb-dust span { animation: none !important; }
 }
 

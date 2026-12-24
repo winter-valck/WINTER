@@ -54,6 +54,9 @@ export function IuOrb({ mode, levelRef }: Props) {
       <div className="iu-orb-stage-effects" aria-hidden="true">
         <span className="iu-orb-aura" />
         <span className="iu-orb-beam" />
+        <span className="iu-mode-visual iu-mode-listening" />
+        <span className="iu-mode-visual iu-mode-thinking" />
+        <span className="iu-mode-visual iu-mode-speaking" />
         <span className="iu-orb-landing">
           <i />
           <b />
