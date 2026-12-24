@@ -143,6 +143,11 @@ void main(){
   float wob=snoise(dir*1.6+vec3(0.0,uClock*0.17,uRingT*0.05))*(0.6+uFlare*1.6);
   float ring=sin(ang*(5.0+uFlare*2.5*sin(uClock*0.23))+uRingT+wob);
   disp+=uRipple*(0.05+uLevel*0.07)*ring;
+  // Sculpt an elegant, living silhouette: broad petals drift slowly and sharpen with voice.
+  float petals=sin(ang*3.0+uClock*0.17+uLayer*1.8);
+  float contour=sin(ang*5.0-uClock*0.11+uLayer*2.4);
+  float sculpt=(0.018+e*0.028+uFlare*0.026+uLevel*0.045)*(petals+contour*0.28);
+  disp+=sculpt;
   vRing=ring*0.5+0.5;
   // The surface thins into ribbons that follow the contour lines of a slow field.
   float field=snoise(dir*1.05+vec3(0.0,t*0.05,0.0)+uLayer*1.9+7.0);
@@ -606,15 +611,17 @@ export function createOrbScene(mount: HTMLElement, onReady: () => void): OrbScen
   stage.add(glow);
 
   const layers = lowPower ? [
-    { count: 22000, layer: 0, radius: 1, opacity: 1, turn: 1 },
-    { count: 10000, layer: 1, radius: 0.97, opacity: 0.7, turn: -1.3 },
-    { count: 7000, layer: 2, radius: 0.94, opacity: 0.55, turn: 0.7 },
+    { count: 22000, layer: 0, radius: 1, opacity: 1, turn: 1, tilt: 0.22 },
+    { count: 10000, layer: 1, radius: 0.965, opacity: 0.72, turn: -1.15, tilt: -0.16 },
+    { count: 7000, layer: 2, radius: 0.93, opacity: 0.56, turn: 0.72, tilt: 0.12 },
+    { count: 5200, layer: 3, radius: 1.035, opacity: 0.34, turn: -0.48, tilt: -0.09 },
   ] : [
-    { count: 66000, layer: 0, radius: 1, opacity: 1, turn: 1 },
-    { count: 32000, layer: 1, radius: 0.97, opacity: 0.7, turn: -1.3 },
-    { count: 22000, layer: 2, radius: 0.94, opacity: 0.55, turn: 0.7 },
+    { count: 66000, layer: 0, radius: 1, opacity: 1, turn: 1, tilt: 0.22 },
+    { count: 32000, layer: 1, radius: 0.965, opacity: 0.72, turn: -1.15, tilt: -0.16 },
+    { count: 22000, layer: 2, radius: 0.93, opacity: 0.56, turn: 0.72, tilt: 0.12 },
+    { count: 15000, layer: 3, radius: 1.035, opacity: 0.34, turn: -0.48, tilt: -0.09 },
   ];
-  const shells: { points: THREE.Points; turn: number }[] = [];
+  const shells: { points: THREE.Points; turn: number; tilt: number }[] = [];
   for (const l of layers) {
     const geo = pointsGeometry(fibonacciSphere(l.count));
     const mat = new THREE.ShaderMaterial({
@@ -631,7 +638,7 @@ export function createOrbScene(mount: HTMLElement, onReady: () => void): OrbScen
     });
     const points = new THREE.Points(geo, mat);
     orb.add(points);
-    shells.push({ points, turn: l.turn });
+    shells.push({ points, turn: l.turn, tilt: l.tilt });
     disposables.push(geo, mat);
   }
 
@@ -819,7 +826,10 @@ export function createOrbScene(mount: HTMLElement, onReady: () => void): OrbScen
     orb.rotation.y += dt * cur.spin;
     orb.rotation.x += (pointer.y * 0.14 + 0.2 - orb.rotation.x) * 0.03;
     orb.rotation.z += (pointer.x * -0.06 - orb.rotation.z) * 0.03;
-    for (const s of shells) s.points.rotation.y += dt * cur.twist * s.turn;
+    for (const s of shells) {
+      s.points.rotation.y += dt * cur.twist * s.turn;
+      s.points.rotation.x += dt * cur.twist * s.tilt;
+    }
     tendrils.rotation.y -= dt * (0.05 + cur.twist * 0.4);
     dust.rotation.y -= dt * 0.025;
     dust.rotation.x = orb.rotation.x * 0.5;

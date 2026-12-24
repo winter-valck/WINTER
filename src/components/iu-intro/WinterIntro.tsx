@@ -79,22 +79,25 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
     utterance.pitch = 1.03;
     utterance.volume = 1;
     fallbackVoice.current = utterance;
-    utterance.onstart = () => { setNotice(""); onMode("speaking"); };
+    utterance.onstart = () => { setNotice(""); levelRef.current = 0.2; onMode("speaking"); };
     utterance.onboundary = (event) => {
       if (run === fallbackRun.current) {
         const current = Math.max(0, event.charIndex);
         setSpokenChar(current);
         setProgress(Math.min(1, current / Math.max(1, utterance.text.length)));
+        levelRef.current = 0.24 + Math.abs(Math.sin(current * 0.37)) * 0.42;
       }
     };
     utterance.onend = () => {
       if (run !== fallbackRun.current) return;
       setSpokenChar(utterance.text.length);
+      levelRef.current = null;
       if (position === INTRO_SCENES.length - 1) { setFinished(true); setProgress(1); onMode("idle"); }
       else { setIndex(position + 1); setProgress(0); speakFallback(position + 1, run); }
     };
     utterance.onerror = () => {
       if (run !== fallbackRun.current) return;
+      levelRef.current = null;
       setNotice("No pude reproducir la voz. Puedes continuar con el botón de la escena.");
       if (position === INTRO_SCENES.length - 1) setFinished(true);
     };
@@ -173,9 +176,16 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
       audio.current?.pause();
       if ("speechSynthesis" in window) window.speechSynthesis.pause();
       onMode("idle");
+      levelRef.current = null;
     } else {
       if (!voiceUnavailable) void audio.current?.play().catch(() => setNotice("No pude activar la voz. Intenta continuar otra vez."));
-      if (!mutedRef.current && "speechSynthesis" in window) window.speechSynthesis.resume();
+      if (!mutedRef.current && "speechSynthesis" in window) {
+        window.speechSynthesis.resume();
+        if (voiceUnavailable && fallbackVoice.current) {
+          levelRef.current = 0.2;
+          onMode("speaking");
+        }
+      }
     }
   };
   return (
