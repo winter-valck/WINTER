@@ -619,8 +619,9 @@ export function createOrbScene(mount: HTMLElement, onReady: () => void): OrbScen
     || (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 4)
     || (nav.deviceMemory !== undefined && nav.deviceMemory <= 4);
   const frameInterval = lowPower ? 1000 / 30 : 0;
-  const renderer = new THREE.WebGLRenderer({ antialias: !lowPower, alpha: false, powerPreference: lowPower ? "low-power" : "high-performance" });
-  renderer.setClearColor(0x000000, 1);
+  // Keep the canvas clear so the shared black starfield stays continuous when the orb moves.
+  const renderer = new THREE.WebGLRenderer({ antialias: !lowPower, alpha: true, powerPreference: lowPower ? "low-power" : "high-performance" });
+  renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
   canvas.style.display = "block";
   canvas.style.width = "100%";
