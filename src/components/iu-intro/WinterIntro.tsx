@@ -76,7 +76,7 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
     utterance.lang = "es-CO";
     utterance.rate = 1;
     utterance.pitch = 1.03;
-    utterance.volume = mutedRef.current ? 0 : 1;
+    utterance.volume = 1;
     fallbackVoice.current = utterance;
     utterance.onstart = () => { setNotice(""); onMode("speaking"); };
     utterance.onboundary = (event) => {
@@ -93,6 +93,7 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
       if (position === INTRO_SCENES.length - 1) setFinished(true);
     };
     window.speechSynthesis.speak(utterance);
+    if (mutedRef.current || pausedRef.current) window.speechSynthesis.pause();
   };
 
   const begin = () => {
@@ -125,8 +126,11 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
   useEffect(() => {
     mutedRef.current = muted;
     if (audio.current) audio.current.muted = muted;
-    if (fallbackVoice.current) fallbackVoice.current.volume = muted ? 0 : 1;
-  }, [muted]);
+    if (voiceUnavailable && fallbackVoice.current && "speechSynthesis" in window) {
+      if (muted || pausedRef.current) window.speechSynthesis.pause();
+      else window.speechSynthesis.resume();
+    }
+  }, [muted, voiceUnavailable]);
 
   useEffect(() => {
     if (!started || voiceUnavailable) return;
@@ -164,7 +168,7 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
       onMode("idle");
     } else {
       if (!voiceUnavailable) void audio.current?.play().catch(() => setNotice("No pude activar la voz. Intenta continuar otra vez."));
-      if ("speechSynthesis" in window) window.speechSynthesis.resume();
+      if (!mutedRef.current && "speechSynthesis" in window) window.speechSynthesis.resume();
     }
   };
   return (
@@ -181,7 +185,7 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
             <button type="button" onClick={togglePause} aria-label={paused ? "Continuar presentación" : "Pausar presentación"}>
               {paused ? <Play size={16} /> : <Pause size={16} />}
             </button>
-            <button type="button" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Activar sonido" : "Silenciar"}>
+            <button type="button" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Activar sonido" : "Silenciar"} aria-pressed={muted} title={muted ? "Activar sonido" : "Silenciar presentación"}>
               {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
             </button>
           </>}
