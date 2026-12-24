@@ -798,3 +798,256 @@
   .winter-intro-scene { animation: none; }
   .winter-intro-track i { transition: none; }
 }
+
+/* A single luminous, editorial welcome for desktop and mobile. */
+.winter-intro {
+  background:
+    radial-gradient(ellipse 46% 72% at 25% 50%, color-mix(in oklch, var(--orb-tint) 12%, transparent), transparent 76%),
+    radial-gradient(ellipse 48% 52% at 79% 47%, color-mix(in oklch, var(--orb-accent) 7%, transparent), transparent 78%),
+    linear-gradient(115deg, color-mix(in oklch, var(--background) 10%, transparent), color-mix(in oklch, var(--background) 72%, transparent) 53%, color-mix(in oklch, var(--background) 91%, transparent));
+}
+.winter-intro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .15;
+  background-image: linear-gradient(color-mix(in oklch, var(--orb-tint) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--orb-tint) 10%, transparent) 1px, transparent 1px);
+  background-size: 68px 68px;
+  mask-image: radial-gradient(ellipse at 55% 48%, #000 0, transparent 78%);
+}
+.winter-intro-header {
+  top: max(20px, env(safe-area-inset-top));
+  min-height: 58px;
+  padding: 7px 9px 7px 20px;
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 20%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--background) 62%, transparent);
+  box-shadow: 0 8px 36px color-mix(in oklch, var(--background) 35%, transparent),
+    inset 0 1px 0 color-mix(in oklch, var(--orb-tint) 9%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+.winter-intro-signature {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 11px;
+  letter-spacing: .34em;
+}
+.winter-intro-signature::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--orb-accent);
+  box-shadow: 0 0 8px var(--orb-accent), 0 0 22px color-mix(in oklch, var(--orb-accent) 60%, transparent);
+}
+.winter-intro-signature span { font-size: 7px; letter-spacing: .24em; }
+.winter-intro-header-actions { gap: 5px; }
+.winter-intro-header-actions button[aria-label] {
+  width: 42px;
+  min-height: 42px;
+  border-color: color-mix(in oklch, var(--orb-tint) 19%, transparent);
+  background: color-mix(in oklch, var(--orb-tint) 5%, transparent);
+  color: color-mix(in oklch, var(--foreground) 87%, var(--orb-tint));
+}
+.winter-intro-header-actions button[aria-label]:hover {
+  background: color-mix(in oklch, var(--orb-tint) 15%, transparent);
+  border-color: color-mix(in oklch, var(--orb-tint) 48%, transparent);
+}
+.winter-intro-track {
+  top: max(87px, calc(env(safe-area-inset-top) + 74px));
+  height: 2px;
+  opacity: .8;
+}
+.winter-intro-track span { background: color-mix(in oklch, var(--orb-tint) 15%, transparent); }
+.winter-intro-track i {
+  background: linear-gradient(90deg, var(--orb-tint), var(--orb-accent), color-mix(in oklch, var(--orb-accent) 50%, white));
+  box-shadow: 0 0 12px color-mix(in oklch, var(--orb-accent) 55%, transparent);
+}
+.winter-intro-scene {
+  border-color: color-mix(in oklch, var(--orb-tint) 25%, transparent);
+  background: linear-gradient(145deg,
+    color-mix(in oklch, var(--background) 61%, transparent),
+    color-mix(in oklch, var(--background) 79%, transparent));
+  box-shadow: 0 26px 100px color-mix(in oklch, var(--background) 45%, transparent),
+    0 0 70px color-mix(in oklch, var(--orb-tint) 9%, transparent),
+    inset 0 1px 0 color-mix(in oklch, var(--foreground) 10%, transparent);
+}
+.winter-intro-scene-meta .winter-intro-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: color-mix(in oklch, var(--orb-accent) 90%, var(--foreground));
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .24em;
+}
+.winter-intro-scene-meta .winter-intro-eyebrow::before {
+  content: "";
+  width: 20px;
+  height: 1px;
+  background: color-mix(in oklch, var(--orb-accent) 78%, transparent);
+}
+.winter-intro-scene h2 {
+  max-width: 700px;
+  margin: 15px 0 10px;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: clamp(46px, 5vw, 72px);
+  font-weight: 400;
+  letter-spacing: -.065em;
+  line-height: 1.02;
+}
+.winter-intro-scene h2 em {
+  background: linear-gradient(110deg, var(--orb-tint) 3%, color-mix(in oklch, var(--orb-accent) 85%, white) 92%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.winter-intro-scene .winter-intro-subtitle {
+  max-width: 620px;
+  margin-top: 0;
+  color: color-mix(in oklch, var(--orb-tint) 80%, var(--foreground));
+  font-size: clamp(14px, 1.34vw, 18px);
+  font-weight: 400;
+  line-height: 1.55;
+}
+.winter-intro-scene .winter-intro-narration {
+  max-width: 660px;
+  margin-top: 19px;
+  color: color-mix(in oklch, var(--foreground) 84%, var(--hint));
+  font-size: clamp(13px, 1.12vw, 15px);
+  font-weight: 400;
+  line-height: 1.72;
+}
+.winter-intro-scene .winter-intro-narration p + p { margin-top: 10px; }
+.winter-intro-enter {
+  min-height: 54px;
+  min-width: 172px;
+  margin-top: 22px;
+  border: 1px solid color-mix(in oklch, var(--orb-accent) 72%, white);
+  border-radius: 999px;
+  color: color-mix(in oklch, var(--background) 94%, black);
+  background: linear-gradient(110deg, color-mix(in oklch, var(--orb-tint) 85%, white), var(--orb-accent));
+  box-shadow: 0 0 28px color-mix(in oklch, var(--orb-accent) 28%, transparent),
+    inset 0 1px 0 #ffffff80;
+  font-weight: 600;
+}
+.winter-intro-enter:hover {
+  background: linear-gradient(110deg, white, color-mix(in oklch, var(--orb-accent) 85%, white));
+  box-shadow: 0 0 42px color-mix(in oklch, var(--orb-accent) 40%, transparent);
+}
+@media (min-width: 960px) and (min-height: 520px) {
+  [data-introduction="on"] .winter-orb-stage { transform: translateX(-19%) scale(1.02) !important; }
+  .winter-intro-welcome, .winter-intro-scene {
+    left: 52%;
+    width: min(46%, 760px);
+  }
+  .winter-intro-scene { padding: clamp(28px, 3vw, 42px); }
+}
+@media (max-width: 959px) {
+  [data-introduction="on"] .winter-orb-stage { transform: translateY(-18%) scale(.9) !important; }
+  .winter-intro {
+    background:
+      radial-gradient(ellipse 105% 46% at 50% 15%, color-mix(in oklch, var(--orb-tint) 13%, transparent), transparent 75%),
+      linear-gradient(180deg, color-mix(in oklch, var(--background) 23%, transparent), color-mix(in oklch, var(--background) 79%, transparent) 34%, var(--background) 74%);
+  }
+  .winter-intro-scene {
+    background: linear-gradient(155deg,
+      color-mix(in oklch, var(--background) 56%, transparent),
+      color-mix(in oklch, var(--background) 79%, transparent));
+  }
+}
+@media (max-width: 600px) {
+  .winter-intro-header { width: calc(100% - 32px); padding-left: 15px; }
+  .winter-intro-signature { font-size: 10px; }
+  .winter-intro-signature span { font-size: 6px; }
+  .winter-intro-track { top: max(78px, calc(env(safe-area-inset-top) + 65px)); width: calc(100% - 48px); }
+  .winter-intro-scene {
+    width: calc(100% - 30px);
+    padding: 23px 20px 24px;
+    border-radius: 25px;
+    text-align: left;
+  }
+  .winter-intro-scene-meta { justify-content: flex-start; }
+  .winter-intro-scene h2 {
+    margin-top: 13px;
+    font-size: clamp(41px, 11vw, 56px);
+    line-height: 1.02;
+  }
+  .winter-intro-scene .winter-intro-subtitle { font-size: 14px; }
+  .winter-intro-scene .winter-intro-narration { margin-top: 16px; font-size: 13px; line-height: 1.65; }
+  .winter-intro-enter { min-height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-intro::after { opacity: .08; }
+  .winter-intro-scene { backdrop-filter: none; }
+}
+
+/* Extra depth, restrained motion, and clearer reading hierarchy. */
+.winter-intro::before {
+  border-color: color-mix(in oklch, var(--orb-tint) 18%, transparent);
+  box-shadow: inset 0 0 90px color-mix(in oklch, var(--orb-tint) 3%, transparent);
+}
+.winter-intro-welcome {
+  padding: clamp(26px, 3.4vw, 48px);
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 25%, transparent);
+  border-radius: 30px;
+  background: linear-gradient(145deg,
+    color-mix(in oklch, var(--background) 58%, transparent),
+    color-mix(in oklch, var(--background) 82%, transparent));
+  box-shadow: 0 28px 100px color-mix(in oklch, var(--background) 48%, transparent),
+    0 0 72px color-mix(in oklch, var(--orb-accent) 8%, transparent),
+    inset 0 1px 0 color-mix(in oklch, white 10%, transparent);
+  backdrop-filter: blur(24px) saturate(135%);
+}
+.winter-intro-welcome .winter-intro-eyebrow {
+  color: color-mix(in oklch, var(--orb-accent) 92%, white);
+  letter-spacing: .22em;
+}
+.winter-intro-welcome h2 em {
+  background: linear-gradient(110deg, var(--orb-tint), color-mix(in oklch, var(--orb-accent) 82%, white));
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.winter-intro-scene {
+  animation: winter-scene-arrive 650ms cubic-bezier(.18,.72,.24,1) both;
+}
+.winter-intro-enter { transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease; }
+.winter-intro-enter:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.winter-intro-enter:focus-visible,
+.winter-intro-header-actions button:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--orb-accent) 75%, white);
+  outline-offset: 4px;
+}
+@keyframes winter-scene-arrive {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (min-width: 960px) and (min-height: 520px) {
+  [data-introduction="on"] .winter-orb-stage { transform: translateX(-15%) scale(1.12) !important; }
+  .winter-intro-welcome { left: 53%; width: min(44%, 730px); }
+  .winter-intro-scene { left: 53%; width: min(44%, 730px); }
+}
+@media (max-width: 959px) {
+  .winter-intro-welcome {
+    background: linear-gradient(155deg,
+      color-mix(in oklch, var(--background) 55%, transparent),
+      color-mix(in oklch, var(--background) 82%, transparent));
+    backdrop-filter: blur(18px) saturate(130%);
+  }
+}
+@media (max-width: 600px) {
+  .winter-intro-welcome {
+    width: calc(100% - 30px);
+    padding: 25px 21px 27px;
+    border-radius: 25px;
+  }
+  .winter-intro-welcome h2 { font-size: clamp(40px, 10vw, 54px); }
+  .winter-intro-welcome p { font-size: 15px; line-height: 1.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-intro-scene { animation: none; }
+  .winter-intro-enter { transition: none; }
+}

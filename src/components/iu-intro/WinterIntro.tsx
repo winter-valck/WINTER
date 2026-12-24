@@ -212,7 +212,7 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
             <div className="winter-intro-scene-meta">
               <span className="winter-intro-eyebrow">{scene.label}</span>
             </div>
-            <h2>{scene.title}</h2>
+            <h2>Hola, soy <em>Winter.</em></h2>
             <p className="winter-intro-subtitle">{scene.subtitle}</p>
             <div className="winter-intro-narration">
               {scene.narration.split("\n\n").map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
