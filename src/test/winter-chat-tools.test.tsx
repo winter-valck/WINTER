@@ -13,14 +13,25 @@ afterEach(() => {
 
 describe("Herramientas del chat", () => {
   it("oculta las herramientas y conserva el contexto al limpiar la vista", async () => {
+    vi.stubGlobal("Audio", class {
+      src = "";
+      pause() {}
+      play() { return Promise.resolve(); }
+    });
     const fetchChat = vi.fn(async () => new Response("Entendido."));
     vi.stubGlobal("fetch", fetchChat);
     render(<IuChat open onOpenChange={vi.fn()} onMode={vi.fn()} height={650} onHeight={vi.fn()} maxHeight={800} minHeight={230} inCall={false} levelRef={{ current: null }} onCallEnd={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Cámara" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Mostrar herramientas" }));
-    expect(screen.getByRole("button", { name: "Vídeo" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Silenciar voz" }));
+    for (const name of ["Cámara", "Foto", "Archivos", "Compartir pantalla", "Live"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole("button", { name: "Vídeo" })).not.toBeInTheDocument();
     const input = screen.getByRole("textbox", { name: "Mensaje" });
+    fireEvent.change(input, { target: { value: "Winter, apaga la voz" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(screen.getByText("Mi voz está silenciada.")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar herramientas" }));
     fireEvent.change(input, { target: { value: "Mi palabra es luna" } });
     fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => expect(screen.getByText("Entendido.")).toBeInTheDocument());

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import {
-  ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronUp, Command, Copy, Image as ImageIcon, MessageCircle, Mic, MonitorUp, Paperclip, Pencil, Play, Plus, QrCode, RotateCcw, Search, Square, ThumbsUp, Trash2, Volume2, VolumeX, X,
+  ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronUp, Copy, FolderOpen, Image as ImageIcon, MessageCircle, MonitorUp, Pencil, Plus, Radio, RotateCcw, Search, Square, ThumbsUp, Trash2, Volume2, X,
 } from "lucide-react";
 import QRCode from "qrcode";
 import type { OrbMode } from "@/components/iu-orb/orb-scene";
@@ -608,14 +608,6 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
     setConfirmClear(false); setClearArmed(false); onMode("idle");
     setNotice("Chat limpio. Winter conserva el contexto disponible de esta sesión.");
   };
-  const toggleCommands = () => {
-    if (!commandsOpen) {
-      onHeight(maxHeight);
-      if (voiceRef.current) { const a = audio(); a.src = SILENT; void a.play().catch(() => {}); }
-      readCommands();
-    } else if (readingCommands) { stopAudio(); settle(); }
-    setCommandsOpen((value) => !value);
-  };
 
   // A single history entry lets the device Back button dismiss the current layer.
   const pushedChat = useRef(false);
@@ -660,15 +652,10 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
 
   const tools = [
     { label: "Cámara", icon: Camera, run: () => openCamera(DEFAULT_CAMERA_FACING, false) },
-    { label: "Live", icon: Camera, run: () => openCamera(DEFAULT_CAMERA_FACING, true) },
+    { label: "Foto", icon: ImageIcon, run: () => galleryRef.current?.click() },
+    { label: "Archivos", icon: FolderOpen, run: () => fileRef.current?.click() },
     { label: "Compartir pantalla", icon: MonitorUp, run: shareScreen },
-    { label: "Vídeo", icon: Play, run: () => videoRef.current?.click() },
-    { label: "Adjuntar archivo", icon: Paperclip, run: () => fileRef.current?.click() },
-    { label: "Galería", icon: ImageIcon, run: () => galleryRef.current?.click() },
-    { label: "Código QR", icon: QrCode, run: showQr },
-    { label: listening ? "Detener dictado" : "Dictar", icon: Mic, run: toggleMic },
-    { label: voice ? "Silenciar voz" : "Activar voz", icon: voice ? Volume2 : VolumeX, run: () => setVoice((v) => !v) },
-    { label: "Comandos", icon: Command, run: toggleCommands },
+    { label: "Live", icon: Radio, run: () => openCamera(DEFAULT_CAMERA_FACING, true) },
   ];
 
   return (
