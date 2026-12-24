@@ -20,6 +20,7 @@ type ModeParams = {
   sheen: number; // soft highlight that glides across the surface
   spark: number; // pulses of light running along the ribbons
   gather: number; // dust streaming inward to the core
+  orbit: number; // strength of the mode-specific particle halo
   rim: [number, number, number];
   deep: [number, number, number];
   accent: [number, number, number];
@@ -28,19 +29,19 @@ type ModeParams = {
 
 const MODES: Record<OrbMode, ModeParams> = {
   idle: {
-    energy: 0.03, levelGain: 0, band: 0, ripple: 0, ringSpeed: 0.4, spin: 0.045, twist: 0, flow: 0.62, corePulse: 0.35, breath: 0.085, flare: 0, sheen: 1, spark: 0, gather: 0,
+    energy: 0.03, levelGain: 0, band: 0, ripple: 0, ringSpeed: 0.4, spin: 0.045, twist: 0, flow: 0.62, corePulse: 0.35, breath: 0.085, flare: 0, sheen: 1, spark: 0, gather: 0, orbit: 0.1,
     rim: [0, 0, 0], deep: [0, 0, 0], accent: [0, 0, 0], core: [0, 0, 0],
   },
   listening: {
-    energy: 0.09, levelGain: 0.1, band: 0, ripple: 1, ringSpeed: 1.3, spin: 0.04, twist: 0, flow: 0.7, corePulse: 0.2, breath: 0, flare: 0, sheen: 0.5, spark: 0, gather: 1,
+    energy: 0.11, levelGain: 0.1, band: 0, ripple: 1.18, ringSpeed: 1.55, spin: 0.04, twist: 0.035, flow: 0.76, corePulse: 0.28, breath: 0, flare: 0, sheen: 0.62, spark: 0.4, gather: 1, orbit: 0.62,
     rim: [0, 0, 0], deep: [0, 0, 0], accent: [0, 0, 0], core: [0, 0, 0],
   },
   thinking: {
-    energy: 0.42, levelGain: 0, band: 1, ripple: 0, ringSpeed: 0.4, spin: 0.08, twist: 0.24, flow: 0.6, corePulse: 1, breath: 0, flare: 0, sheen: 0.35, spark: 1, gather: 0,
+    energy: 0.48, levelGain: 0, band: 1, ripple: 0, ringSpeed: 0.4, spin: 0.08, twist: 0.3, flow: 0.64, corePulse: 0.9, breath: 0, flare: 0, sheen: 0.52, spark: 1, gather: 0, orbit: 0.3,
     rim: [0, 0, 0], deep: [0, 0, 0], accent: [0, 0, 0], core: [0, 0, 0],
   },
   speaking: {
-    energy: 0.3, levelGain: 0.28, band: 0.22, ripple: 0.45, ringSpeed: -1.4, spin: 0.08, twist: 0.05, flow: 0.85, corePulse: 0.15, breath: 0, flare: 1, sheen: 0.7, spark: 0, gather: 0,
+    energy: 0.34, levelGain: 0.4, band: 0.18, ripple: 0.65, ringSpeed: -1.8, spin: 0.1, twist: 0.08, flow: 0.95, corePulse: 0.2, breath: 0, flare: 1, sheen: 0.9, spark: 0.3, gather: 0, orbit: 1,
     rim: [0, 0, 0], deep: [0, 0, 0], accent: [0, 0, 0], core: [0, 0, 0],
   },
 };
@@ -143,6 +144,9 @@ void main(){
   float wob=snoise(dir*1.6+vec3(0.0,uClock*0.17,uRingT*0.05))*(0.6+uFlare*1.6);
   float ring=sin(ang*(5.0+uFlare*2.5*sin(uClock*0.23))+uRingT+wob);
   disp+=uRipple*(0.05+uLevel*0.07)*ring;
+  // The voice state blooms into a bright, almost closed particle halo, like a living torus.
+  float equator=exp(-pow((ang-1.5708)/(0.34+uLevel*0.13),2.0));
+  disp+=uFlare*equator*(0.07+uLevel*0.12)-uFlare*(1.0-equator)*0.035;
   // Sculpt an elegant, living silhouette: broad petals drift slowly and sharpen with voice.
   float petals=sin(ang*3.0+uClock*0.17+uLayer*1.8);
   float contour=sin(ang*5.0-uClock*0.11+uLayer*2.4);
@@ -151,8 +155,14 @@ void main(){
   vRing=ring*0.5+0.5;
   // The surface thins into ribbons that follow the contour lines of a slow field.
   float field=snoise(dir*1.05+vec3(0.0,t*0.05,0.0)+uLayer*1.9+7.0);
-  float band=1.0-smoothstep(0.11,0.26,abs(fract(field*2.2+uLayer*0.33)-0.5));
+  float organicBand=1.0-smoothstep(0.11,0.26,abs(fract(field*2.2+uLayer*0.33)-0.5));
+  // Thinking mode reveals a fine radial web over the underlying particle shell.
+  float spoke=1.0-smoothstep(0.06,0.17,abs(sin(ang*13.0+uLayer*0.8+uClock*0.035)));
+  float webArc=1.0-smoothstep(0.08,0.2,abs(sin(field*13.0+ang*2.0+uLayer*1.4)));
+  float web=max(spoke*0.82,webArc*0.76);
+  float band=mix(organicBand,max(organicBand*0.28,web),step(0.5,uBand));
   vMask=mix(1.0,band,uBand);
+  vMask=mix(vMask,max(vMask*0.2,equator),uFlare*0.64);
   vHue=smoothstep(-0.25,0.7,field);
   // A soft highlight glides over the face of the body, like light on glass.
   float sa=uClock*0.22;
@@ -338,6 +348,46 @@ void main(){
 }
 `;
 
+// Three nested dotted halos form the video's signature: a ring that gathers, turns and blooms.
+const ORBIT_VERT = /* glsl */ `
+uniform float uClock;
+uniform float uOrbit;
+uniform float uLevel;
+uniform float uScale;
+attribute float aSeed;
+attribute float aSize;
+varying float vPulse;
+void main(){
+  vec3 p=position;
+  float phase=uClock*(0.12+uOrbit*0.22)+aSeed*6.2831;
+  float wave=sin(phase*2.0+uLevel*4.0);
+  p.xy*=1.0+wave*(0.008+uOrbit*0.018+uLevel*0.035);
+  p.z+=sin(phase*1.3)*(.015+uOrbit*.045+uLevel*.035);
+  vec4 mv=modelViewMatrix*vec4(p,1.0);
+  vPulse=0.48+0.52*sin(phase*3.0);
+  gl_Position=projectionMatrix*mv;
+  gl_PointSize=aSize*uScale*(1.0+vPulse*.45)/-mv.z;
+}
+`;
+
+const ORBIT_FRAG = /* glsl */ `
+uniform vec3 uRimColor;
+uniform vec3 uAccent;
+uniform float uOrbit;
+uniform float uLevel;
+varying float vPulse;
+void main(){
+  vec2 c=gl_PointCoord-0.5;
+  float d=dot(c,c);
+  if(d>0.25)discard;
+  float soft=exp(-d*16.0);
+  vec3 col=mix(uRimColor,uAccent,smoothstep(.2,.9,vPulse));
+  float alpha=(.08+uOrbit*.42+uLevel*.25)*(.42+vPulse*.85);
+  gl_FragColor=vec4(col*alpha*soft,1.0);
+  #include <colorspace_fragment>
+}
+`;
+
 // Tendrils: thin curved filaments growing from the core toward the inside of the shell,
 // fading out along their length, like fingers reaching from within.
 const TENDRIL_VERT = /* glsl */ `
@@ -346,6 +396,8 @@ uniform float uEnergy;
 uniform float uLevel;
 uniform float uSpark;
 uniform float uFlare;
+uniform float uGather;
+uniform float uClock;
 uniform float uScale;
 attribute vec3 aDir;
 attribute vec3 aBend;
@@ -356,7 +408,8 @@ varying float vPulse;
 ${NOISE}
 void main(){
   float reach=0.78+uEnergy*0.22+uLevel*0.18+uFlare*0.08;
-  float r=mix(0.3,reach,aT)*(0.94+0.06*sin(uTime*0.7+aSeed*6.28));
+  float along=mix(aT,1.0-aT,uGather);
+  float r=mix(0.3,reach,along)*(0.94+0.06*sin(uTime*0.7+aSeed*6.28));
   float sway=snoise(aDir*1.7+vec3(uTime*0.22,aSeed*5.0,-uTime*0.18));
   vec3 axis2=cross(aDir,aBend);
   float curl=sin(uTime*0.55+aSeed*9.0)*0.6+sway*0.5;
@@ -365,7 +418,8 @@ void main(){
   p+=vec3(snoise(p*2.2+uTime*0.3),snoise(p*2.2+13.0-uTime*0.25),snoise(p*2.2+29.0+uTime*0.2))*0.05*aT;
   vec4 mv=modelViewMatrix*vec4(p,1.0);
   vT=aT;
-  vPulse=pow(0.5+0.5*sin(aT*9.0-uTime*2.2+aSeed*12.0),6.0)*(0.35+uSpark*0.9+uLevel*0.6);
+  float travelling=exp(-abs(fract(uClock*0.18+aSeed)-aT)*13.0);
+  vPulse=pow(0.5+0.5*sin(aT*9.0-uTime*2.2+aSeed*12.0),6.0)*(0.35+uSpark*0.9+uLevel*0.6)+travelling*(uGather*0.75+uLevel*0.85);
   gl_Position=projectionMatrix*mv;
   gl_PointSize=mix(6.0,2.2,aT)*uScale/-mv.z*9.0;
 }
@@ -384,7 +438,7 @@ void main(){
   float soft=1.0-smoothstep(0.04,0.25,d);
   float fade=smoothstep(0.0,0.12,vT)*(1.0-smoothstep(0.55,1.0,vT));
   vec3 col=mix(uColor,mix(uRimColor,uAccent,vT),smoothstep(0.0,0.6,vT));
-  float a=fade*(0.07+vPulse*0.3);
+  float a=fade*(0.11+vPulse*0.42);
   gl_FragColor=vec4(col*a*soft*0.5,1.0);
   #include <colorspace_fragment>
 }
@@ -487,6 +541,27 @@ function pointsGeometry(positions: Float32Array): THREE.BufferGeometry {
   g.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 4);
   return g;
+}
+
+function orbitGeometry(count: number, radius: number, phase: number): THREE.BufferGeometry {
+  const positions = new Float32Array(count * 3);
+  const seeds = new Float32Array(count);
+  const sizes = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const t = i / count;
+    const angle = t * Math.PI * 2;
+    const seed = (t + phase) % 1;
+    const r = radius + Math.sin(angle * 7 + phase * 9) * 0.012 + Math.sin(angle * 13 + phase * 4) * 0.006;
+    positions[i * 3] = Math.cos(angle) * r;
+    positions[i * 3 + 1] = Math.sin(angle) * r;
+    positions[i * 3 + 2] = Math.sin(angle * 3 + phase * 6) * 0.025;
+    seeds[i] = seed;
+    sizes[i] = seed > 0.975 ? 22 : 10 + seed * 5;
+  }
+  const geometry = pointsGeometry(positions);
+  geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+  geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+  return geometry;
 }
 
 function dustGeometry(count: number): THREE.BufferGeometry {
@@ -592,6 +667,7 @@ export function createOrbScene(mount: HTMLElement, onReady: () => void): OrbScen
     uSheen: { value: start.sheen },
     uSpark: { value: 0 },
     uGather: { value: 0 },
+    uOrbit: { value: start.orbit },
     uGatherT: { value: 0 },
     uClock: { value: 0 },
     uRingAxis: { value: new THREE.Vector3(0, 0, 1) },
@@ -639,6 +715,27 @@ export function createOrbScene(mount: HTMLElement, onReady: () => void): OrbScen
     const points = new THREE.Points(geo, mat);
     orb.add(points);
     shells.push({ points, turn: l.turn, tilt: l.tilt });
+    disposables.push(geo, mat);
+  }
+
+  const orbitSpecs = [
+    { radius: 0.82, phase: 0.06, turn: 0.26, tilt: 0.22, count: lowPower ? 420 : 1100 },
+    { radius: 1.04, phase: 0.37, turn: -0.18, tilt: -0.38, count: lowPower ? 500 : 1400 },
+    { radius: 1.24, phase: 0.71, turn: 0.12, tilt: 0.52, count: lowPower ? 560 : 1600 },
+  ];
+  const particleOrbits: { points: THREE.Points; turn: number; tilt: number }[] = [];
+  for (const ring of orbitSpecs) {
+    const geo = orbitGeometry(ring.count, ring.radius, ring.phase);
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: ORBIT_VERT,
+      fragmentShader: ORBIT_FRAG,
+      uniforms: { ...shared },
+      ...blend,
+    });
+    const points = new THREE.Points(geo, mat);
+    points.rotation.x = ring.tilt;
+    orb.add(points);
+    particleOrbits.push({ points, turn: ring.turn, tilt: ring.tilt });
     disposables.push(geo, mat);
   }
 
@@ -727,6 +824,7 @@ export function createOrbScene(mount: HTMLElement, onReady: () => void): OrbScen
     cur.sheen = lerp(cur.sheen, target.sheen, k);
     cur.spark = lerp(cur.spark, target.spark, k);
     cur.gather = lerp(cur.gather, target.gather, k);
+    cur.orbit = lerp(cur.orbit, target.orbit, k);
     shared.uRimColor.value.lerp(new THREE.Color(...target.rim), k);
     shared.uDeep.value.lerp(new THREE.Color(...target.deep), k);
     shared.uAccent.value.lerp(new THREE.Color(...target.accent), k);
@@ -805,6 +903,7 @@ export function createOrbScene(mount: HTMLElement, onReady: () => void): OrbScen
     shared.uSheen.value = cur.sheen;
     shared.uSpark.value = cur.spark;
     shared.uGather.value = cur.gather;
+    shared.uOrbit.value = cur.orbit;
     shared.uGatherT.value += dt * 0.11;
     shared.uClock.value = clock;
     // Wave centre drifts around the body; voice peaks push it to a new side.
@@ -829,6 +928,11 @@ export function createOrbScene(mount: HTMLElement, onReady: () => void): OrbScen
     for (const s of shells) {
       s.points.rotation.y += dt * cur.twist * s.turn;
       s.points.rotation.x += dt * cur.twist * s.tilt;
+    }
+    for (const ring of particleOrbits) {
+      ring.points.rotation.y += dt * ring.turn * (0.08 + cur.orbit * 0.32);
+      ring.points.rotation.x += dt * ring.tilt * (0.04 + cur.orbit * 0.18);
+      ring.points.scale.setScalar(1 + cur.flare * 0.08 + voiced * 0.045);
     }
     tendrils.rotation.y -= dt * (0.05 + cur.twist * 0.4);
     dust.rotation.y -= dt * 0.025;
