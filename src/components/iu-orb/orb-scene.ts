@@ -28,19 +28,19 @@ type ModeParams = {
 
 const MODES: Record<OrbMode, ModeParams> = {
   idle: {
-    energy: 0.03, levelGain: 0, band: 0, ripple: 0, ringSpeed: 0.4, spin: 0.06, twist: 0, flow: 0.55, corePulse: 0.35, breath: 0.05, flare: 0, sheen: 1, spark: 0, gather: 0,
+    energy: 0.03, levelGain: 0, band: 0, ripple: 0, ringSpeed: 0.4, spin: 0.045, twist: 0, flow: 0.62, corePulse: 0.35, breath: 0.085, flare: 0, sheen: 1, spark: 0, gather: 0,
     rim: [0, 0, 0], deep: [0, 0, 0], accent: [0, 0, 0], core: [0, 0, 0],
   },
   listening: {
-    energy: 0.09, levelGain: 0.1, band: 0, ripple: 1, ringSpeed: 1.3, spin: 0.04, twist: 0, flow: 0.7, corePulse: 0.2, breath: 0.035, flare: 0, sheen: 0.5, spark: 0, gather: 1,
+    energy: 0.09, levelGain: 0.1, band: 0, ripple: 1, ringSpeed: 1.3, spin: 0.04, twist: 0, flow: 0.7, corePulse: 0.2, breath: 0, flare: 0, sheen: 0.5, spark: 0, gather: 1,
     rim: [0, 0, 0], deep: [0, 0, 0], accent: [0, 0, 0], core: [0, 0, 0],
   },
   thinking: {
-    energy: 0.42, levelGain: 0, band: 1, ripple: 0, ringSpeed: 0.4, spin: 0.08, twist: 0.24, flow: 0.6, corePulse: 1, breath: 0.03, flare: 0, sheen: 0.35, spark: 1, gather: 0,
+    energy: 0.42, levelGain: 0, band: 1, ripple: 0, ringSpeed: 0.4, spin: 0.08, twist: 0.24, flow: 0.6, corePulse: 1, breath: 0, flare: 0, sheen: 0.35, spark: 1, gather: 0,
     rim: [0, 0, 0], deep: [0, 0, 0], accent: [0, 0, 0], core: [0, 0, 0],
   },
   speaking: {
-    energy: 0.3, levelGain: 0.28, band: 0.22, ripple: 0.45, ringSpeed: -1.4, spin: 0.08, twist: 0.05, flow: 0.85, corePulse: 0.15, breath: 0.045, flare: 1, sheen: 0.7, spark: 0, gather: 0,
+    energy: 0.3, levelGain: 0.28, band: 0.22, ripple: 0.45, ringSpeed: -1.4, spin: 0.08, twist: 0.05, flow: 0.85, corePulse: 0.15, breath: 0, flare: 1, sheen: 0.7, spark: 0, gather: 0,
     rim: [0, 0, 0], deep: [0, 0, 0], accent: [0, 0, 0], core: [0, 0, 0],
   },
 };
@@ -48,7 +48,7 @@ const MODES: Record<OrbMode, ModeParams> = {
 // Feel constants: lower is calmer.
 const MODE_FOLLOW = 1.5; // how quickly the body eases into a new mode
 const LEVEL_FOLLOW = 5.0; // how quickly it follows the voice level
-const BREATH_SECONDS = 4.8; // one full inhale and exhale
+const BREATH_SECONDS = 8.2; // one slow, visible inhale and exhale while at rest
 
 const NOISE = /* glsl */ `
 vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
