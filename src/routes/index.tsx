@@ -4,7 +4,7 @@ import { IuOrb } from "@/components/iu-orb/IuOrb";
 import { IuChat } from "@/components/iu-chat/IuChat";
 import type { OrbMode } from "@/components/iu-orb/orb-scene";
 import { WinterIntro } from "@/components/iu-intro/WinterIntro";
-import { WinterSetup, type WinterPreferences } from "@/components/iu-intro/WinterSetup";
+import { hasSeenIntroduction } from "@/components/iu-intro/intro";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,8 +28,7 @@ function Index() {
   const [chatH, setChatH] = useState(235);
   const [vh, setVh] = useState(800);
   const [inCall, setInCall] = useState(false);
-  const [phase, setPhase] = useState<"intro" | "setup" | "app">("intro");
-  const [preferences, setPreferences] = useState<WinterPreferences>({ entry: "chat", voice: true, language: "es" });
+  const [introduction, setIntroduction] = useState<boolean | null>(null);
   const levelRef = useRef<number | null>(null);
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -48,18 +47,12 @@ function Index() {
   };
 
   useEffect(() => {
+    setIntroduction(!hasSeenIntroduction(document.cookie));
     const on = () => setVh(window.innerHeight);
     on();
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
-
-  const enterWinter = (settings: WinterPreferences) => {
-    setPreferences(settings);
-    setOpen(settings.entry === "chat");
-    setInCall(settings.entry === "call");
-    setPhase("app");
-  };
 
   // The chat may grow to about half the screen; the orb rises and shrinks to stay whole above it.
   const maxChat = Math.max(MIN_CHAT + 40, Math.round(vh * 0.52));
@@ -70,14 +63,14 @@ function Index() {
   const scale = open ? Math.min(1, Math.max(0.5, free / (vh * 0.62))) : 1;
 
   return (
-    <main data-mode={mode} data-introduction={phase !== "app" ? "on" : "off"} className="iu-tint relative h-dvh w-full overflow-hidden bg-background">
+    <main data-mode={mode} data-introduction={introduction === true ? "on" : "off"} className="iu-tint relative h-dvh w-full overflow-hidden bg-background">
       <h1 className="sr-only">Winter</h1>
       <div
-        className={`winter-orb-stage absolute inset-0 transition-transform duration-500 ease-out ${phase === "setup" ? "winter-setup-orb" : ""}`}
-        style={phase === "setup" ? undefined : { transform: phase === "intro" ? "translateY(-24%) scale(0.78)" : `translateY(${-shift}px) scale(${scale})` }}
+        className="winter-orb-stage absolute inset-0 transition-transform duration-500 ease-out"
+        style={{ transform: introduction ? "translateY(-24%) scale(0.78)" : `translateY(${-shift}px) scale(${scale})` }}
       >
         <IuOrb mode={mode} levelRef={levelRef} />
-        {phase === "app" && <button
+        {introduction === false && <button
           type="button"
           aria-label={inCall ? "Toca dos veces para colgar" : "Toca para llamar a Winter"}
           aria-pressed={inCall}
@@ -85,11 +78,8 @@ function Index() {
           className="absolute top-1/2 left-1/2 z-10 size-[34vmin] -translate-x-1/2 -translate-y-1/2 rounded-full outline-hidden [-webkit-tap-highlight-color:transparent]"
         />}
       </div>
-      {phase === "intro" && <WinterIntro onFinish={() => setPhase("setup")} onMode={setMode} levelRef={levelRef} />}
-      {phase === "setup" && <WinterSetup onFinish={enterWinter} onBack={() => setPhase("intro")} />}
-      {phase === "app" && <IuChat
-        initialVoice={preferences.voice}
-        language={preferences.language}
+      {introduction === true && <WinterIntro onFinish={() => setIntroduction(false)} onMode={setMode} levelRef={levelRef} />}
+      {introduction === false && <IuChat
         open={open}
         onOpenChange={setOpen}
         onMode={setMode}

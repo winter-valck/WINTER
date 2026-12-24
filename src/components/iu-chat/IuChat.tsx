@@ -12,12 +12,9 @@ import { parseWinterCommand, winterNamed, type WinterCommand } from "./commands"
 import { visualCommandAction } from "./visual-commands";
 import { asksForCommands, COMMAND_HELP, COMMAND_HELP_TEXT } from "./command-help";
 import { Button } from "@/components/ui/button";
-import { WINTER_LANGUAGES, type WinterLanguage } from "../iu-intro/language";
 
 type Attachment = { id: number; kind: "image" | "video" | "text"; name: string; data: string; frames?: string[]; description?: string };
 type Props = {
-  initialVoice?: boolean;
-  language?: WinterLanguage;
   open: boolean;
   onOpenChange: (o: boolean) => void;
   onMode: (m: OrbMode) => void;
@@ -34,11 +31,11 @@ const SILENT =
   "data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAABIADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA////////////////////////////////////////////AAAAAExhdmM1OC4xMwAAAAAAAAAAAAAAACQDgAAAAAAAAAEg+dsvGAAAAAAAAAAAAAAAAAAAAAAA//sQZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVV";
 
 
-export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight, minHeight, inCall, onCallEnd, levelRef, initialVoice = true, language = "es" }: Props) {
+export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight, minHeight, inCall, onCallEnd, levelRef }: Props) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [voice, setVoice] = useState(initialVoice);
+  const [voice, setVoice] = useState(true);
   const [commandsOpen, setCommandsOpen] = useState(false);
   const [readingCommands, setReadingCommands] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -73,7 +70,7 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
   const [reading, setReading] = useState<number | null>(null);
   const [expandedMessage, setExpandedMessage] = useState<number | null>(null);
   const heardTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const voiceRef = useRef(initialVoice);
+  const voiceRef = useRef(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const queue = useRef<{ text: string; audio?: Promise<string | null> }[]>([]);
   const playbackDone = useRef<(() => void) | null>(null);
@@ -328,7 +325,6 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
     if (listening) { recRef.current?.finish?.(); return; }
     const base = input ? input + " " : "";
     recRef.current = startListening({
-      lang: WINTER_LANGUAGES[language].locale,
       onInterim: (t) => { setInput(base + t); setHeard(t); },
       onFinal: (t) => { setListening(false); if (parseWinterCommand(t)) { setInput(""); void sendRef.current(t); } else { setInput(base + t); if (!streaming.current && !playing.current) onMode("idle"); } },
       onError: (k) => { setListening(false); onMode("idle"); setNotice(k === "denied" ? "Permite el micrófono para dictar." : "Tu navegador no permite dictar por voz."); },
@@ -433,7 +429,7 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
     streaming.current = true;
     onMode("thinking");
     const latest = history.at(-1)?.content ?? "";
-    const localAnswer = language !== "es" || history.at(-1)?.images?.length ? null : creatorReply(latest, assistant.id) ?? deviceTimeReply(latest);
+    const localAnswer = history.at(-1)?.images?.length ? null : creatorReply(latest, assistant.id) ?? deviceTimeReply(latest);
     if (localAnswer) {
       const receivedAt = Date.now();
       setMessages((current) => current.map((item) => item.id === assistant.id ? { ...item, content: localAnswer, receivedAt } : item));
@@ -452,7 +448,6 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
         // Bounded available conversation context preserves details without unbounded requests.
         body: JSON.stringify({
           timeZone: deviceTimeZone(),
-          language,
           messages: requestMessages([...remembered.current, ...history]),
         }),
       });
@@ -512,7 +507,6 @@ export function IuChat({ open, onOpenChange, onMode, height, onHeight, maxHeight
     updateListening(true); onMode("listening");
     if (heardTimer.current) clearTimeout(heardTimer.current);
     recRef.current = startListening({
-      lang: WINTER_LANGUAGES[language].locale,
       onInterim: (t) => { if (heardTimer.current) clearTimeout(heardTimer.current); setHeard(t); },
       onFinal: (heard) => {
         updateListening(false);
