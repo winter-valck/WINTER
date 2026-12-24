@@ -1,0 +1,11 @@
+WINTER PARA WINDOWS · x64
+
+1. Extrae todo el contenido del ZIP en una carpeta.
+2. Abre Iniciar Winter.cmd.
+3. Winter se abrirá en el navegador en http://127.0.0.1:4173/.
+4. Cierra la ventana de la consola para detener Winter.
+
+Este paquete contiene el servidor web y su entorno de ejecución.
+Licencia del entorno incluida en NODE-LICENSE.txt (Node.js v24.19.0).
+La conversación con IA requiere un servidor de modelo configurado.
+Las funciones de voz y cámara dependen de la disponibilidad del navegador.

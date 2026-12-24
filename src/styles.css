@@ -33,6 +33,8 @@
   padding: 11px 17px; font: inherit; font-size: 10px; transition: color .25s ease, border-color .25s ease;
 }
 .winter-intro-header button:hover { color: var(--orb-tint); border-color: color-mix(in oklch, var(--orb-tint) 48%, transparent); }
+.winter-intro-downloads { display: inline-flex; align-items: center; border: 1px solid color-mix(in oklch, var(--orb-tint) 20%, transparent); border-radius: 100px; padding: 11px 17px; color: var(--hint); font-size: 10px; margin-right: 4px; }
+.winter-intro-downloads:hover { color: var(--orb-tint); }
 .winter-intro-welcome, .winter-intro-scene {
   position: absolute; top: 46%; left: 50%; transform: translateX(-50%);
   width: min(860px, calc(100% - 48px)); text-align: center;

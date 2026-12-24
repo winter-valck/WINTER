@@ -229,6 +229,7 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
           WINTER<span>COMPAÑERA DE LUZ</span>
         </span>
         <div className="winter-intro-header-actions">
+          <a className="winter-intro-downloads" href="/descargas">Descargas</a>
           {started && <>
             <button type="button" onClick={togglePause} aria-label={paused ? "Continuar presentación" : "Pausar presentación"}>
               {paused ? <Play size={16} /> : <Pause size={16} />}

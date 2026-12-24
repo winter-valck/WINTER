@@ -10,12 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DescargasRouteImport } from './routes/descargas'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiDownloadsRouteImport } from './routes/api/downloads'
 import { Route as ApiSpeechRouteImport } from './routes/api/speech'
+import { Route as ApiDownloadsWindowsRouteImport } from './routes/api/downloads/windows'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DescargasRoute = DescargasRouteImport.update({
+  id: '/descargas',
+  path: '/descargas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
@@ -23,39 +31,79 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDownloadsRoute = ApiDownloadsRouteImport.update({
+  id: '/api/downloads',
+  path: '/api/downloads',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSpeechRoute = ApiSpeechRouteImport.update({
   id: '/api/speech',
   path: '/api/speech',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDownloadsWindowsRoute = ApiDownloadsWindowsRouteImport.update({
+  id: '/windows',
+  path: '/windows',
+  getParentRoute: () => ApiDownloadsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/descargas': typeof DescargasRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/downloads': typeof ApiDownloadsRouteWithChildren
   '/api/speech': typeof ApiSpeechRoute
+  '/api/downloads/windows': typeof ApiDownloadsWindowsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/descargas': typeof DescargasRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/downloads': typeof ApiDownloadsRouteWithChildren
   '/api/speech': typeof ApiSpeechRoute
+  '/api/downloads/windows': typeof ApiDownloadsWindowsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/descargas': typeof DescargasRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/downloads': typeof ApiDownloadsRouteWithChildren
   '/api/speech': typeof ApiSpeechRoute
+  '/api/downloads/windows': typeof ApiDownloadsWindowsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/chat' | '/api/speech'
+  fullPaths:
+    | '/'
+    | '/descargas'
+    | '/api/chat'
+    | '/api/downloads'
+    | '/api/speech'
+    | '/api/downloads/windows'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/chat' | '/api/speech'
-  id: '__root__' | '/' | '/api/chat' | '/api/speech'
+  to:
+    | '/'
+    | '/descargas'
+    | '/api/chat'
+    | '/api/downloads'
+    | '/api/speech'
+    | '/api/downloads/windows'
+  id:
+    | '__root__'
+    | '/'
+    | '/descargas'
+    | '/api/chat'
+    | '/api/downloads'
+    | '/api/speech'
+    | '/api/downloads/windows'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DescargasRoute: typeof DescargasRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiDownloadsRoute: typeof ApiDownloadsRouteWithChildren
   ApiSpeechRoute: typeof ApiSpeechRoute
 }
 
@@ -68,11 +116,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/descargas': {
+      id: '/descargas'
+      path: '/descargas'
+      fullPath: '/descargas'
+      preLoaderRoute: typeof DescargasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/downloads': {
+      id: '/api/downloads'
+      path: '/api/downloads'
+      fullPath: '/api/downloads'
+      preLoaderRoute: typeof ApiDownloadsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/speech': {
@@ -82,12 +144,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSpeechRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/downloads/windows': {
+      id: '/api/downloads/windows'
+      path: '/windows'
+      fullPath: '/api/downloads/windows'
+      preLoaderRoute: typeof ApiDownloadsWindowsRouteImport
+      parentRoute: typeof ApiDownloadsRoute
+    }
   }
 }
 
+interface ApiDownloadsRouteChildren {
+  ApiDownloadsWindowsRoute: typeof ApiDownloadsWindowsRoute
+}
+
+const ApiDownloadsRouteChildren: ApiDownloadsRouteChildren = {
+  ApiDownloadsWindowsRoute: ApiDownloadsWindowsRoute,
+}
+
+const ApiDownloadsRouteWithChildren = ApiDownloadsRoute._addFileChildren(
+  ApiDownloadsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DescargasRoute: DescargasRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiDownloadsRoute: ApiDownloadsRouteWithChildren,
   ApiSpeechRoute: ApiSpeechRoute,
 }
 export const routeTree = rootRouteImport
