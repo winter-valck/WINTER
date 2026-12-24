@@ -38,7 +38,18 @@
   width: min(860px, calc(100% - 48px)); text-align: center;
 }
 .winter-intro-welcome { width: min(660px, calc(100% - 48px)); top: 48%; }
-.winter-intro-scene { animation: winter-intro-reveal .65s cubic-bezier(.22, 1, .36, 1) both; }
+.winter-intro-scene {
+  animation: winter-intro-reveal .65s cubic-bezier(.22, 1, .36, 1) both;
+  padding: clamp(22px, 2.5vw, 36px);
+  border: 1px solid color-mix(in oklch, var(--orb-tint) 14%, transparent);
+  border-radius: 26px;
+  background: linear-gradient(145deg,
+    color-mix(in oklch, var(--background) 72%, transparent),
+    color-mix(in oklch, var(--background) 88%, transparent));
+  box-shadow: 0 18px 80px color-mix(in oklch, var(--orb-tint) 7%, transparent),
+    inset 0 1px 0 color-mix(in oklch, var(--orb-tint) 10%, transparent);
+  backdrop-filter: blur(18px);
+}
 .winter-intro-scene-meta { display: flex; align-items: center; justify-content: center; gap: 16px; }
 .winter-intro-eyebrow { color: var(--hint); font-size: 9px; letter-spacing: .25em; line-height: 1.7; }
 .winter-intro-count { color: color-mix(in oklch, var(--orb-tint) 72%, var(--hint)); font-size: 9px; letter-spacing: .12em; white-space: nowrap; }
@@ -53,13 +64,15 @@
   font-size: clamp(13px, 1.45vw, 16px); line-height: 1.7; text-wrap: balance;
 }
 .winter-intro-narration {
-  max-width: 730px;
-  margin: 16px auto 0;
+  max-width: 700px;
+  margin: 18px auto 0;
   color: color-mix(in oklch, var(--foreground) 83%, var(--hint));
-  font-size: clamp(13px, 1.16vw, 16px);
-  line-height: 1.85;
+  font-size: clamp(13px, 1.12vw, 15px);
+  line-height: 1.75;
   text-wrap: pretty;
 }
+.winter-intro-narration p { margin: 0; }
+.winter-intro-narration p + p { margin-top: 12px; }
 .winter-intro-primary {
   display: inline-flex; justify-content: center; align-items: center; gap: 12px; margin-top: 25px; padding: 15px 24px;
   background: color-mix(in oklch, var(--orb-tint) 11%, var(--background));
@@ -98,14 +111,15 @@
   .winter-intro-header button { padding: 10px 12px; font-size: 9px; }
   .winter-intro-signature { font-size: 10px; }
   .winter-intro-signature span { font-size: 6px; }
-  .winter-intro-scene { top: 39%; width: calc(100% - 34px); }
+  .winter-intro-scene { top: 39%; width: calc(100% - 28px); padding: 18px 17px; border-radius: 21px; }
   .winter-intro-welcome { top: 43%; width: calc(100% - 42px); }
   .winter-intro-scene-meta { gap: 10px; }
   .winter-intro-eyebrow, .winter-intro-count { font-size: 8px; }
   .winter-intro-count::before { width: 14px; margin-right: 9px; }
   .winter-intro h2 { margin: 13px 0 11px; font-size: clamp(29px, 8vw, 41px); }
   .winter-intro-subtitle, .winter-intro-welcome p { font-size: 12px; line-height: 1.6; }
-  .winter-intro-narration { margin-top: 12px; font-size: clamp(12px, 3.2vw, 14px); line-height: 1.7; }
+  .winter-intro-narration { margin-top: 14px; font-size: clamp(12px, 3.2vw, 14px); line-height: 1.65; }
+  .winter-intro-narration p + p { margin-top: 9px; }
   .winter-intro-details { margin-top: 21px; }
   .winter-intro-details > div { padding: 16px 9px 17px; }
   .winter-intro-details svg { width: 16px; height: 16px; margin-bottom: 9px; }
@@ -647,12 +661,13 @@
     text-align: left;
   }
   .winter-intro-scene-meta { justify-content: flex-start; }
+  .winter-intro-scene { padding: clamp(18px, 2vw, 28px); border-radius: 24px; }
   .winter-intro h2 { font-size: clamp(36px, 4.2vw, 68px); }
   .winter-intro-welcome p, .winter-intro-subtitle {
     margin-inline: 0;
     font-size: clamp(15px, 1.25vw, 20px);
   }
-  .winter-intro-narration { margin-inline: 0; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.8; }
+  .winter-intro-narration { margin-inline: 0; font-size: clamp(14px, 1.1vw, 15px); line-height: 1.75; }
   .winter-intro-example { margin-inline: 0; text-wrap: pretty; }
   .winter-intro-details { margin-inline: 0; }
   .winter-intro-details > div { padding: 16px 12px; }

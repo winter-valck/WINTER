@@ -214,7 +214,9 @@ export function WinterIntro({ onFinish, onMode, levelRef }: Props) {
             </div>
             <h2>{scene.title}</h2>
             <p className="winter-intro-subtitle">{scene.subtitle}</p>
-            <p className="winter-intro-narration">{scene.narration}</p>
+            <div className="winter-intro-narration">
+              {scene.narration.split("\n\n").map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </div>
             {notice && <p className="winter-intro-notice" role="status">{notice}</p>}
             {index === INTRO_SCENES.length - 1 && finished && (
               <button

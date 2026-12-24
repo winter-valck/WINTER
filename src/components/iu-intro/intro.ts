@@ -11,8 +11,8 @@ export type IntroScene = {
 export const INTRO_SCENES: IntroScene[] = [{
   label: "HOLA, SOY WINTER",
   title: "Hola, soy Winter.",
-  subtitle: "Una compañera de luz para escucharte, acompañarte y ayudarte a pensar.",
+  subtitle: "Una compañera de luz para escucharte, acompañarte y ayudarte a encontrar claridad.",
   narration:
-    "Estoy aquí para escucharte con atención, conversar contigo y acompañarte en tareas complicadas y momentos personales. Puedes hablarme o escribirme con naturalidad. Te ayudaré a ordenar ideas, comprender documentos, analizar fotos o lo que decidas mostrarme, y encontrar pasos claros cuando algo se sienta difícil. Puedo conversar por voz, leer mis respuestas, ayudarte con archivos y recordatorios, y aprender de lo que me cuentas durante la conversación. Responderé con calidez y lógica, pediré claridad si algo no se entiende y reconoceré cuando no tenga la información. Tú eliges cuándo activar el micrófono, la cámara o compartir la pantalla. Estoy lista para conocerte y acompañarte. ¿Empezamos?",
+    "Estoy aquí para escucharte con atención y acompañarte con calidez, tanto en tareas complicadas como en momentos personales. Podemos conversar por voz o por escrito. Te ayudaré a ordenar ideas, comprender documentos, analizar imágenes y encontrar un buen siguiente paso.\n\nTambién puedo leer mis respuestas, trabajar con archivos y recordatorios, y tener en cuenta lo que me compartes mientras conversamos. Si algo no queda claro, te preguntaré; si no sé la respuesta, te lo diré con honestidad.\n\nTú eliges cuándo usar el micrófono, la cámara o compartir la pantalla. Estoy lista para conocerte. ¿Empezamos?",
   mode: "idle",
 }];
