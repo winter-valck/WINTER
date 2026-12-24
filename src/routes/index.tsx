@@ -72,7 +72,6 @@ function Index() {
   return (
     <main data-mode={mode} data-introduction={phase !== "app" ? "on" : "off"} className="iu-tint relative h-dvh w-full overflow-hidden bg-background">
       <h1 className="sr-only">Winter</h1>
-      {phase === "app" && !open && <a href="/descargas" className="absolute bottom-5 left-5 z-20 rounded-full border border-(--tint)/25 px-4 py-2 text-xs text-foreground/70">Descargas</a>}
       <div
         className={`winter-orb-stage absolute inset-0 transition-transform duration-500 ease-out ${phase === "setup" ? "winter-setup-orb" : ""}`}
         style={phase === "setup" ? undefined : { transform: phase === "intro" ? "translateY(-24%) scale(0.78)" : `translateY(${-shift}px) scale(${scale})` }}
